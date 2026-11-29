@@ -34,6 +34,7 @@
 /* [hidden] always hides, even on an element whose rule gives it a display. */
 [hidden] { display: none !important; }
 body {
+  isolation: isolate;
   font-family: var(--font-ui);
   font-weight: 500;
   background: #111;
@@ -44,6 +45,10 @@ body {
   line-height: 1.4;
   -webkit-text-size-adjust: 100%;
 }
+/* Real cash is drawn behind the page and never captures a tap. Cards retain their own
+   opaque surfaces; the outer panels let the pile show through without hiding controls. */
+.money-background { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+body.money-in-background .panel { background-color: rgba(26, 26, 26, .78); }
 .header-title {
   font-family: var(--font-display);
   font-weight: 400;

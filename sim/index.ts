@@ -9,6 +9,7 @@ export { generateDailyReviews, flavorTasteReview } from '../src/simulation/revie
 export { reputationTrend, nextReputation } from '../src/simulation/reputation';
 export { allocateStandSales } from '../src/simulation/demand';
 export { dayCrowds, crowdSize, shares } from '../src/scene/dayScene';
+export { moneyPileLayout } from '../src/moneyPile';
 export { BOTS } from './bots';
 export { jumpToPhase } from './jump';
 export { runGame, runBatch, withOverrides, seedForGame, mulberry32, METRICS } from './run';

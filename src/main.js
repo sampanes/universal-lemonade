@@ -20,6 +20,7 @@ import { initPartners, renderPartners, resetPartners } from './ui/partners.js';
 import { initHouse, renderHouse, houseNews } from './ui/house.js';
 import { initShelf, renderShelf, openShelfRoom, trophyNews, ALL_SHELF_IMAGES } from './ui/shelf.js';
 import { initMoneyBag, renderMoneyBag, setMoneyBag } from './ui/moneyBag.js';
+import { renderMoneyPile } from './ui/moneyPile.js';
 import { initEnding, renderEnding, hideEnding } from './ui/ending.js';
 import { initResetCard } from './ui/resetCard.js';
 import { ALL_HOUSE_IMAGES } from './ui/houseArt.js';
@@ -76,6 +77,7 @@ function startOver() {
 
 function render() {
   const s = session.engine.state;
+  renderMoneyPile(s);
   renderMoneyBag(s);
   renderHeaderKid(s);
   renderMorningPrep(s);
