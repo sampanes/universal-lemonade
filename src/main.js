@@ -112,6 +112,15 @@ initMirror({ onOpen: () => setMoneyBag(false) });
 initResetCard({ onOpen: () => setMoneyBag(false), onConfirm: startOver });
 document.getElementById('btn-run-day').onclick = openForBusiness;
 
+// Temporary scale tester, loaded only when requested and kept separate from the game save.
+const moneyTester = document.getElementById('money-tester');
+document.getElementById('btn-money-tester').onclick = () => {
+  const frame = document.getElementById('money-tester-frame');
+  if (!frame.getAttribute('src')) frame.src = './art_src/money/prototype/index.html';
+  moneyTester.showModal();
+};
+document.getElementById('btn-money-tester-close').onclick = () => moneyTester.close();
+
 // Pictures that only show up later (the next shop item, stores, friends' stands, every house,
 // the Flavor Lab's fruits, the brand moves, the yard, the trophies and wallpapers, the icons,
 // the day scene's clouds and customers): loaded while the page is idle, so they never pop in.

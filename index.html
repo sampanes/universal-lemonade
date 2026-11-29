@@ -36,9 +36,15 @@
     </div>
 
     <div class="header-controls">
+      <button type="button" id="btn-money-tester">Try the Money!</button>
       <button type="button" id="btn-reset" class="reset-btn">Reset</button>
     </div>
   </div>
+
+  <dialog id="money-tester" class="money-tester" aria-labelledby="money-tester-title">
+    <div class="money-tester-header"><strong id="money-tester-title">Try the Money!</strong><button type="button" id="btn-money-tester-close" aria-label="Close money tester">Close</button></div>
+    <iframe id="money-tester-frame" title="Money room tester"></iframe>
+  </dialog>
 
   <div class="grid">
     <!-- COLUMN 1: THE WEATHER, THE RECIPE, THE STAND SHOP, THE FRIENDS' STANDS -->

@@ -58,6 +58,14 @@ body {
   gap: 4px;
 }
 .reset-btn { border-color: #e11d48; color: #f87171; }
+.money-tester {
+  width: min(1200px, 96vw); height: min(900px, 94dvh); max-width: none; max-height: none;
+  padding: 0; border: 3px solid #a46dc6; border-radius: 16px; background: #261530; color: white;
+}
+.money-tester::backdrop { background: rgba(0, 0, 0, .7); }
+.money-tester[open] { display: flex; flex-direction: column; }
+.money-tester-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; }
+.money-tester iframe { display: block; width: 100%; flex: 1; min-height: 0; border: 0; background: #261530; }
 /* The page: two columns, and My House as a third once it opens (body.has-house). */
 .grid {
   display: grid;

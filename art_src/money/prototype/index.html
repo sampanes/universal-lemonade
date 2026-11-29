@@ -40,6 +40,8 @@
   <p id="message" role="status"></p>
   <p id="summary" aria-live="polite"></p>
   <div class="room" tabindex="0" aria-label="Scrollable money illustration"><canvas id="room"></canvas></div>
+  <img id="bundle-art" src="./bundle.png" alt="" hidden>
+  <img id="bill-art" src="./bill.png" alt="" hidden>
   <p class="note">A separate art and layout experiment, not the live game. It accepts multiples of $100 up to $1 million; smaller denominations and cents still need a design.</p>
 </main>
 <script>
@@ -49,8 +51,7 @@
   const summary = document.getElementById('summary');
   const canvas = document.getElementById('room');
   const ctx = canvas.getContext('2d');
-  const bundle = new Image(), bill = new Image();
-  bundle.src = 'bundle.png'; bill.src = 'bill.png';
+  const bundle = document.getElementById('bundle-art'), bill = document.getElementById('bill-art');
   // Equal, fixed-size cells keep every bill and every bundle visible and countable.
   const columns = 10, cellW = 112, cellH = 70, padding = 20;
   function draw() {
