@@ -38,6 +38,23 @@ test('placements are repeatable, overlap, and shrink with spending', () => {
   assert.ok(smaller.placements.every(p => full.placements.some(q => JSON.stringify(p) === JSON.stringify(q))));
 });
 
+test('loose bills stay in a compact stack as they become a bundle', () => {
+  const almost = layout(9900);
+  const next = layout(10000);
+  assert.equal(almost.placements.length, 99);
+  assert.equal(next.placements.length, 1);
+  assert.ok(Math.max(...almost.placements.map(p => p.x)) - Math.min(...almost.placements.map(p => p.x)) < 10);
+  assert.ok(Math.max(...almost.placements.map(p => p.y)) - Math.min(...almost.placements.map(p => p.y)) < 15);
+  assert.ok(Math.abs(almost.placements[0].x - next.placements[0].x) < 20);
+});
+
+test('phone rendering bounds visible work without changing bundle value', () => {
+  const p = moneyPileLayout(1000000000, 390, 844);
+  assert.equal(p.bundles, 100000);
+  assert.ok(p.placements.length > 0 && p.placements.length < 200);
+  assert.equal(p.hiddenBundles + p.placements.filter(x => x.kind === 'bundle').length, p.bundles);
+});
+
 test('huge balances and small or invalid viewports have bounded work', () => {
   for (const amount of [1e9, 1e100, Infinity]) {
     const p = moneyPileLayout(amount, 1920, 1080);

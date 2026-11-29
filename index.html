@@ -32,6 +32,7 @@
       <div class="money-bag" id="money-bag" hidden>
         <div class="money-bag-banner">MONEY BAG</div>
         <div class="money-bag-body" id="money-bag-body"></div>
+        <button type="button" id="btn-open-money-room" class="mb-see-money">See your money</button>
       </div>
     </div>
     </div>
@@ -45,6 +46,15 @@
   <dialog id="money-tester" class="money-tester" aria-labelledby="money-tester-title">
     <div class="money-tester-header"><strong id="money-tester-title">Try the Money!</strong><button type="button" id="btn-money-tester-close" aria-label="Close money tester">Close</button></div>
     <iframe id="money-tester-frame" title="Money room tester"></iframe>
+  </dialog>
+  <dialog id="money-room" class="money-room" aria-labelledby="money-room-title">
+    <div class="money-room-header"><strong id="money-room-title">Your Money Room</strong><button type="button" id="btn-money-room-close">Close</button></div>
+    <p id="money-room-summary" class="money-room-summary" aria-live="polite"></p>
+    <div class="money-room-pages"><button type="button" id="money-room-prev">Previous</button><label>Section <input id="money-room-page-input" type="number" min="1" step="1" value="1" aria-label="Money room section"></label><span id="money-room-page"></span><button type="button" id="money-room-next">Next</button></div>
+    <div id="money-room-scroll" class="money-room-scroll" tabindex="0" aria-label="Scroll to explore your money">
+      <div id="money-room-space"><canvas id="money-room-canvas" aria-hidden="true"></canvas></div>
+    </div>
+    <p class="money-room-key">Each bundle holds 100 $100 bills. Other bills and coins show their value.</p>
   </dialog>
 
   <div class="grid">

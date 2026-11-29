@@ -71,6 +71,18 @@ body.money-in-background .panel { background-color: rgba(26, 26, 26, .78); }
 .money-tester[open] { display: flex; flex-direction: column; }
 .money-tester-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; }
 .money-tester iframe { display: block; width: 100%; flex: 1; min-height: 0; border: 0; background: #261530; }
+.mb-see-money { display: block; width: calc(100% - 24px); margin: 4px 12px 12px; background: #6d28d9; color: white; border-color: #6d28d9; }
+.money-room { width: min(1100px, 96vw); height: min(850px, 94dvh); max-width: none; max-height: none; padding: 12px; border: 3px solid #a46dc6; border-radius: 16px; background: #261530; color: white; }
+.money-room[open] { display: flex; flex-direction: column; gap: 6px; }
+.money-room::backdrop { background: rgba(0, 0, 0, .7); }
+.money-room-header, .money-room-pages { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.money-room-pages { flex-wrap: wrap; }
+.money-room-pages input { width: 72px; padding: 6px; border: 1px solid #a46dc6; border-radius: 6px; }
+.money-room-header strong { font: 20px var(--font-display); color: #ffe458; }
+.money-room-summary, .money-room-key { margin: 0; font-size: 13px; }
+.money-room-scroll { overflow: auto; flex: 1; min-height: 80px; border: 2px solid #a46dc6; border-radius: 10px; background: #49315b; overscroll-behavior: contain; }
+#money-room-space { position: relative; }
+#money-room-canvas { position: sticky; top: 0; display: block; pointer-events: none; }
 /* The page: two columns, and My House as a third once it opens (body.has-house). */
 .grid {
   display: grid;

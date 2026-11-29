@@ -107,8 +107,13 @@ export function setMoneyBag(open) {
 }
 
 // openReport: opens yesterday's Day Report ("See report").
-export function initMoneyBag({ openReport }) {
+export function initMoneyBag({ openReport, openMoneyRoom }) {
   pill().addEventListener('click', (e) => {
+    if (e.target.closest('#btn-open-money-room')) {
+      setMoneyBag(false);
+      openMoneyRoom();
+      return;
+    }
     if (e.target.closest('#btn-mb-see-report')) {
       setMoneyBag(false);
       openReport();
@@ -118,6 +123,7 @@ export function initMoneyBag({ openReport }) {
     setMoneyBag(bag().hidden);
   });
   pill().addEventListener('keydown', (e) => {
+    if (e.target.closest('#btn-open-money-room, #btn-mb-see-report')) return;
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMoneyBag(bag().hidden); }
   });
   document.addEventListener('click', (e) => { if (!bag().hidden && !pill().contains(e.target)) setMoneyBag(false); });
