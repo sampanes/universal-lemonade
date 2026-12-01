@@ -2,19 +2,43 @@
 // pointer-transparent canvas the size of the window, under the cards. It is redrawn only when
 // the cash crosses a $100 step or the window changes, and never changes the balance or save.
 // Huge fortunes can extend beyond the window.
-import { moneyPileLayout, hundredDollarBills } from '../moneyPile.ts';
-import { loadMoneyArt, drawBundle, drawBillStack } from './moneyArt.js';
+import { moneyPileLayout, hundredDollarBills, BUNDLES_PER_BAR } from '../moneyPile.ts';
+import { loadMoneyArt, drawBundle, drawBillStack, drawGoldBar } from './moneyArt.js';
 
 const canvas = document.getElementById('money-background');
 const ctx = canvas.getContext('2d');
-let loaded = false, failed = false, lastKey = '', lastState = null;
+let loaded = false, loading = false, lastState = null;
+let lastWidth, lastHeight, lastRatio, minHundreds, maxHundreds;
+const glints = document.getElementById('gold-glints');
+let hasGlints = false;
+function showGlints() { glints.hidden = document.hidden || !hasGlints; }
+document.addEventListener('visibilitychange', showGlints);
+
+function placeGlints(bars, width, height) {
+  // The highlight sits on the upper left bevel, rotated with its bar.
+  const points = bars.map(({ x, y, angle }) => ({
+    x: x - 22 * Math.cos(angle) + 8 * Math.sin(angle),
+    y: y - 22 * Math.sin(angle) - 8 * Math.cos(angle),
+  })).filter(p => p.x >= 8 && p.x < width - 8 && p.y >= 8 && p.y < height - 8);
+  const count = Math.min(points.length, glints.children.length);
+  Array.from(glints.children).forEach((star, i) => {
+    star.hidden = i >= count;
+    if (star.hidden) return;
+    const p = points[Math.floor((i + .5) * points.length / count)];
+    star.style.left = `${p.x - 8}px`;
+    star.style.top = `${p.y - 8}px`;
+  });
+  hasGlints = count > 0;
+  showGlints();
+}
 
 function loadPictures() {
+  loading = true;
   loadMoneyArt().then(() => {
     loaded = true;
-    lastKey = '';
+    lastWidth = undefined;
     if (lastState) renderMoneyPile(lastState);
-  }, () => { failed = true; });
+  }, () => { /* Leave the game usable if the art is unavailable. */ });
 }
 
 export function renderMoneyPile(s) {
@@ -23,18 +47,24 @@ export function renderMoneyPile(s) {
   const hundreds = hundredDollarBills(cash);
   const width = window.innerWidth, height = window.innerHeight;
   const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-  const key = `${hundreds}:${width}:${height}:${ratio}`;
-  if (key === lastKey) return;
+  if (width === lastWidth && height === lastHeight && ratio === lastRatio &&
+      hundreds >= minHundreds && hundreds <= maxHundreds) return;
   if (hundreds >= 1 && !loaded) {
-    if (!failed) { lastKey = key; loadPictures(); }
+    if (!loading) loadPictures();
     return;
   }
-  lastKey = key;
+  lastWidth = width; lastHeight = height; lastRatio = ratio;
+  minHundreds = maxHundreds = hundreds;
   canvas.width = Math.max(1, Math.round(width * ratio));
   canvas.height = Math.max(1, Math.round(height * ratio));
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, width, height);
   const layout = hundreds >= 1 ? moneyPileLayout(cash, width, height) : null;
+  if (layout && layout.bundles >= layout.wallCapacity) {
+    const wall = layout.wallCapacity;
+    minHundreds = (wall + layout.goldBars.length * BUNDLES_PER_BAR) * 100;
+    maxHundreds = layout.goldBars.length === wall ? Infinity : minHundreds + BUNDLES_PER_BAR * 100 - 1;
+  }
   document.body.classList.toggle('money-in-background', !!layout && layout.placements.length > 0);
   for (const item of layout?.placements ?? []) {
     ctx.save();
@@ -44,6 +74,14 @@ export function renderMoneyPile(s) {
     else drawBillStack(ctx, item.bills);
     ctx.restore();
   }
+  for (const bar of layout?.goldBars ?? []) {
+    ctx.save();
+    ctx.translate(bar.x, bar.y);
+    ctx.rotate(bar.angle);
+    drawGoldBar(ctx);
+    ctx.restore();
+  }
+  placeGlints(layout?.goldBars ?? [], width, height);
 }
 
-window.addEventListener('resize', () => { lastKey = ''; if (lastState) renderMoneyPile(lastState); });
+window.addEventListener('resize', () => { if (lastState) renderMoneyPile(lastState); });

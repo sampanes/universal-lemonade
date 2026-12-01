@@ -50,6 +50,20 @@ body {
    aside entirely (even over a wallpaper), so the pile reads as one heap instead of being
    dimmed in rectangles. */
 .money-background { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+#gold-glints > i {
+  position: fixed; z-index: -1; pointer-events: none; width: 16px; height: 16px;
+  background: #fff9d1; opacity: 0;
+  clip-path: polygon(50% 0, 61% 37%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 37%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #gold-glints > i { animation: gold-glint 6s infinite; }
+  #gold-glints > i:nth-child(2) { animation-delay: -2s; }
+  #gold-glints > i:nth-child(3) { animation-delay: -4s; }
+}
+@keyframes gold-glint {
+  0%, 12%, 100% { opacity: 0; transform: scale(.25); }
+  5% { opacity: 1; transform: scale(1.1); }
+}
 body.money-in-background .grid > .panel { background: none; border-color: transparent; }
 /* A fortune covers the whole window, title and all: the title gets a dark pill (its margin
    takes the padding back, so nothing moves). */

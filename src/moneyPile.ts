@@ -1,8 +1,8 @@
 // A viewport onto a larger, fixed-scale money pile. Every bundle means exactly 100 $100
 // bills; the loose $100 bills lie in one stack in front of them that stands taller the more
 // it holds. The heap grows from the bottom-right corner until it covers the whole window;
-// anything more is outside the viewport, rather than silently changing the value of an
-// image. The numerical balance remains the source of truth (small change is not illustrated
+// each additional $10 million adds one gold bar in front. The numerical balance remains
+// the source of truth (small change is not illustrated
 // here). Drawn by src/ui/moneyPile.js.
 export interface MoneyPlacement {
   kind: 'bundle' | 'bills';   // a strapped bundle, or the stack of loose bills
@@ -18,10 +18,13 @@ export interface MoneyPileLayout {
   hiddenBills: number;
   precisionLost: boolean;
   placements: MoneyPlacement[];
+  goldBars: Pick<MoneyPlacement, 'x' | 'y' | 'angle'>[];
+  wallCapacity: number; // in $10,000 bundles
 }
 
 // A bundle as drawn, in CSS px (src/ui/moneyArt.js; public/sprites/money/bundle.png is 240x102).
 export const BUNDLE_W = 104;
+export const BUNDLES_PER_BAR = 1000;
 const BUNDLE_H = 44;
 // The viewport, not the player's wealth, bounds work and memory: enough bundles to cover a
 // 2560x1440 window. Neighboring bundles overlap in both axes (close enough that, turned and
@@ -86,7 +89,7 @@ export function moneyPileLayout(cash: number, width: number, height: number): Mo
     }
     spots.sort((a, b) => a.d - b.d || b.y - a.y || b.x - a.x);
   }
-  const showBills = spots.length > 0 && looseBills > 0;
+  const showBills = spots.length > bundles && looseBills > 0;
   const visibleBundles = Math.min(bundles, spots.length, MAX_PLACEMENTS - (showBills ? 1 : 0));
   const placements: MoneyPlacement[] = [];
   for (let i = 0; i < visibleBundles; i++) {
@@ -97,8 +100,12 @@ export function moneyPileLayout(cash: number, width: number, height: number): Mo
       angle: (random(i, 97) - .5) * .8,
     });
   }
-  // Paint back to front; stable tiebreaking keeps the pattern unchanged on redraw.
-  placements.sort((a, b) => a.y - b.y || a.x - b.x);
+  // Take the gold spots in growth order before sorting each layer back to front.
+  const visibleGold = Math.min(spots.length, Math.floor((bundles - visibleBundles) / BUNDLES_PER_BAR));
+  const goldBars = placements.slice(0, visibleGold);
+  const backToFront = (a: MoneyPlacement, b: MoneyPlacement) => a.y - b.y || a.x - b.x;
+  goldBars.sort(backToFront);
+  placements.sort(backToFront);
   // The loose bills: one stack, painted last so it is never buried. Alone it lies where the
   // first bundle will (99 bills become that bundle in the same spot); with bundles it lies on
   // the floor in front of the heap, where the newest money lands.
@@ -107,6 +114,6 @@ export function moneyPileLayout(cash: number, width: number, height: number): Mo
       ? { kind: 'bills', bills: looseBills, x: corner - STEP_X * .8, y: floor + 3, angle: -.06 }
       : { kind: 'bills', bills: looseBills, x: corner, y: floor, angle: -.06 });
   }
-  return { bundles, looseBills, remainder, hiddenBundles: bundles - visibleBundles,
-    hiddenBills: showBills ? 0 : looseBills, precisionLost, placements };
+  return { bundles, looseBills, remainder, hiddenBundles: bundles - visibleBundles - visibleGold * BUNDLES_PER_BAR,
+    hiddenBills: showBills ? 0 : looseBills, precisionLost, placements, goldBars, wallCapacity: spots.length };
 }

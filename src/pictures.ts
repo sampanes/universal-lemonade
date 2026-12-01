@@ -21,7 +21,7 @@ export const iconPic = (id: string) => `./sprites/icons/${id}.png`;
 export const seasonPic = (season: SeasonName) => iconPic(season.toLowerCase());
 export const ALL_ICONS = ['spring', 'summer', 'fall', 'winter', 'warning', 'lock'].map(iconPic);
 // The money pile and the Money Room (art_src/money/): a $100 bill, a bundle of 100 of them.
-export const moneyPic = (id: 'bill' | 'bundle') => `./sprites/money/${id}.png`;
+export const moneyPic = (id: 'bill' | 'bundle' | 'gold_bar') => `./sprites/money/${id}.png`;
 
 export const SUPPLY_PICS: Record<SupplyItem, string> = {
   lemons: './sprites/lemon.png',

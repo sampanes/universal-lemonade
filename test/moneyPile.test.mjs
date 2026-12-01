@@ -82,7 +82,28 @@ test('phone rendering bounds visible work without changing bundle value', () => 
   const p = moneyPileLayout(1000000000, 390, 844);
   assert.equal(p.bundles, 100000);
   assert.ok(p.placements.length > 0 && p.placements.length <= 400);
-  assert.equal(p.hiddenBundles + bundlesIn(p).length, p.bundles);
+  assert.equal(p.hiddenBundles + bundlesIn(p).length + p.goldBars.length * 1000, p.bundles);
+});
+
+test('each full $10M above a full wall adds a bar, and spending removes gold first', () => {
+  const wall = 7750000;
+  const at = cash => moneyPileLayout(cash, 1280, 660);
+  const full = at(wall);
+  assert.equal(full.wallCapacity, 775);
+  for (const [cash, bars] of [[wall, 0], [17664857, 0], [17749999.99, 0],
+    [17750000, 1], [27750000, 2], [27749999, 1], [wall + 100, 0]]) {
+    const pile = at(cash);
+    assert.deepEqual(pile.placements, full.placements);
+    assert.equal(pile.goldBars.length, bars);
+    assert.equal(pile.hiddenBundles + 775 + bars * 1000, pile.bundles);
+  }
+  const [bar] = at(17750000).goldBars;
+  assert.deepEqual(bar, at(10000).placements[0]);
+  assert.equal(bundlesIn(at(wall - 1)).length, 774);
+  assert.equal(at(Infinity).goldBars.length, 775);
+  const phone = moneyPileLayout(wall, 390, 844);
+  assert.ok(phone.wallCapacity < 775);
+  assert.equal(moneyPileLayout(phone.wallCapacity * 10000 + 10000000, 390, 844).goldBars.length, 1);
 });
 
 test('huge balances and small or invalid viewports have bounded work', () => {

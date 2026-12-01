@@ -8,16 +8,17 @@ import { stackDepth, BUNDLE_W } from '../moneyPile.ts';
 const BILL_W = 92;   // CSS px (a bundle: BUNDLE_W, which the pile's layout spaces by)
 const LAYER = 3.5;   // px between the edges of the bills showing under the top one of a stack
 
-const art = { bundle: new Image(), bill: new Image() };
+const art = { bundle: new Image(), bill: new Image(), gold_bar: new Image() };
 let ready = null;
 
 // Loads both pictures (once); resolves when they can be drawn. A failed load is tried again
 // on the next call.
 export function loadMoneyArt() {
   if (!ready) {
-    art.bundle.src = moneyPic('bundle');
-    art.bill.src = moneyPic('bill');
-    ready = Promise.all([art.bundle.decode(), art.bill.decode()]);
+    ready = Promise.all(Object.entries(art).map(([id, im]) => {
+      im.src = moneyPic(id);
+      return im.decode();
+    }));
     ready.catch(() => { ready = null; });
   }
   return ready;
@@ -29,6 +30,7 @@ function drawCentered(ctx, im, width, dx = 0, dy = 0) {
 }
 
 export const drawBundle = (ctx) => drawCentered(ctx, art.bundle, BUNDLE_W);
+export const drawGoldBar = (ctx) => drawCentered(ctx, art.gold_bar, BUNDLE_W);
 export const drawBill = (ctx) => drawCentered(ctx, art.bill, BILL_W);
 
 // A stack of loose bills: the bottom one lies at the origin and the rest stand on it, so the
