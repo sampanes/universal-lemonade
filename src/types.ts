@@ -293,8 +293,10 @@ export interface GameState {
   houseLevel: number;    // house steps bought (src/data/house.ts); 0: none
   houseColor: string;    // wall color id (HOUSE_COLORS), shown once Fresh Paint is bought
   yard: string[];        // yard things bought, in YARD_STEPS order (src/data/yard.ts)
-  // The Flavor Lab (src/data/flavors.ts): the flavors in stores so far (FLAVORS order), and
-  // the fruit and sugar scoops in the flavor being tasted now.
+  // The Flavor Lab (src/data/flavors.ts): the steps done that open it once bought
+  // (FLAVOR_LAB_SETUP), the flavors in stores so far (FLAVORS order), and the fruit and sugar
+  // scoops in the flavor being tasted now.
+  flavorLabSteps: number;
   flavorsLaunched: string[];
   flavorMix: { fruit: number; sugar: number };
   brandLevel: number;        // brand moves bought (src/data/brand.ts); 0: none

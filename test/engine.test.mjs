@@ -888,19 +888,51 @@ test('the Supply Truck shops for the forecast the moment it comes, every morning
   e.tick(1 / 60);
   assert.equal(e.restockCostForToday(), 0, 'and buys nothing more while nothing changes');
 
-  // Not enough money: the truck buys nothing, and brings it all once the money is there.
+  // Not enough money: the truck brings what it can, and the rest once the money is there.
   Object.assign(e.state.inv, { lemons: 0, sugar: 0, cups: 0, bottles: 0 });
   const need = e.restockCostForToday();
-  e.state.cash = e.state.cash.constructor.fromNumber(need - 1);
+  e.state.cash = e.state.cash.constructor.fromNumber(need / 2);
   e.tick(1 / 60);
-  assert.equal(e.state.inv.cups, 0);
+  assert.ok(e.state.inv.cups > 0 && e.state.inv.lemons > 0 && e.state.inv.sugar > 0, 'half the money buys some of each');
+  assert.equal(e.getKidDemandAdvice().isFullyStocked, false);
   assert.ok(e.spareCash() < 0);
-  e.state.cash = e.state.cash.add(2);
+  e.state.cash = e.state.cash.add(need);
   e.tick(1 / 60);
   assert.equal(e.getKidDemandAdvice().isFullyStocked, true);
 
   const save = LemonadeEngine.fromSave(JSON.parse(JSON.stringify(e.toSave())));
   assert.equal(save.state.flags.hasSupplyTruck, true);
+});
+
+test('short of money, the restock buys what runs out first, so the most cups sell', () => {
+  const e = new LemonadeEngine({ seed: 74 });
+  sim.jumpToPhase(e, 4);
+  const lemonPack = e.supplyPack('lemons');
+
+  // Plenty of everything but lemons: the money all goes to lemons.
+  Object.assign(e.state.inv, { lemons: 0, sugar: 100000, cups: 100000, bottles: 100000 });
+  e.state.cash = e.state.cash.constructor.fromNumber(lemonPack.cost * 2.5);
+  assert.equal(e.autoRestockForToday(), false, 'not enough for the whole forecast');
+  assert.equal(e.state.inv.lemons, lemonPack.qty * 2, 'two packs of lemons');
+  assert.deepEqual([e.state.inv.sugar, e.state.inv.cups, e.state.inv.bottles], [100000, 100000, 100000]);
+
+  // Nothing at all and 70% of the money (the stores' bottles cost the most): the stands get
+  // everything first, and what is left fills bottles.
+  Object.assign(e.state.inv, { lemons: 0, sugar: 0, cups: 0, bottles: 0 });
+  const est = e.getDailyDemandEstimate();
+  assert.ok(est.neededBottles > 0, 'stores to fill');
+  e.state.cash = e.state.cash.constructor.fromNumber(e.restockCostForToday() * 0.7);
+  assert.equal(e.autoRestockForToday(), false);
+  assert.ok(e.state.inv.bottles > 0 && e.state.inv.bottles < est.neededBottles, 'some bottles');
+  const day = e.runDay();
+  assert.equal(day.soldOut, false, 'every stand customer got a cup');
+  assert.ok(day.bottlesSold > 0, 'and the stores got bottles');
+
+  // Too little for even one more pack: nothing is bought.
+  Object.assign(e.state.inv, { lemons: 0, sugar: 0, cups: 0, bottles: 0 });
+  e.state.cash = e.state.cash.constructor.fromNumber(1);
+  assert.equal(e.autoRestockForToday(), false);
+  assert.equal(e.state.cash.toNumber(), 1);
 });
 
 test('the Stand Captain hires the friends, prices at most fair, and sends a friend home on a losing day', () => {
@@ -961,6 +993,18 @@ test('the Flavor Lab: the testers point the way, and the right mix goes to the s
   assert.equal(e.currentFlavor(), null, 'no lab yet');
   assert.equal(e.runDay().flavorTaste, null);
   assert.ok(e.buyProject('flavor_lab'));
+
+  // It opens in two taps, each its own step; no flavor (and no tasting) before that.
+  assert.equal(e.currentFlavor(), null, 'not open yet');
+  assert.equal(e.adjustFlavor('fruit', 1), false);
+  assert.equal(e.flavorLabSetupStep().button, 'Fill the fruit shelves');
+  assert.ok(e.setUpFlavorLab());
+  const halfway = LemonadeEngine.fromSave(JSON.parse(JSON.stringify(e.toSave())));
+  assert.equal(halfway.flavorLabSetupStep().button, 'Hire the taste testers', 'a step survives a reload');
+  assert.equal(e.runDay().flavorTaste, null, 'nothing to taste while it opens');
+  assert.ok(e.setUpFlavorLab());
+  assert.equal(e.flavorLabSetupStep(), null);
+  assert.equal(e.setUpFlavorLab(), false, 'open');
   assert.equal(e.currentFlavor().id, 'strawberry');
   assert.notDeepEqual(e.flavorGolden(), { fruit: 3, sugar: 3 }, 'never the starting mix');
   let days = 0, last;
@@ -979,11 +1023,13 @@ test('the Flavor Lab: the testers point the way, and the right mix goes to the s
   assert.equal(e.currentFlavor().id, 'peach', 'the next flavor starts');
   assert.deepEqual(e.state.flavorMix, { fruit: 3, sugar: 3 });
 
-  // Same day twice from one save, with and without the flavor: 20% more cases.
+  // Same day twice from one save, with and without the flavor: 20% more cases (enough cases
+  // that rounding to whole cases does not show).
   const save = JSON.stringify(e.toSave());
   const a = LemonadeEngine.fromSave(JSON.parse(save)), b = LemonadeEngine.fromSave(JSON.parse(save));
   assert.equal(a.currentFlavor().id, 'peach', 'saved');
   b.state.flavorsLaunched = [];
+  a.copacker.casesPerDay = b.copacker.casesPerDay = 10000;
   const ca = a.runDay().copackerCasesSold, cb = b.runDay().copackerCasesSold;
   assert.ok(Math.abs(ca / cb - 1.2) < 0.01, `${ca} vs ${cb}`);
 });

@@ -263,9 +263,20 @@
       </div>
 
       <!-- THE FLAVOR LAB (Stage 5): the fruit and sugar for the factory's next flavor; the
-           taste testers try it when the stand opens. src/ui/flavorLab.js -->
+           taste testers try it when the stand opens. Once bought it first opens in two steps
+           (.flavor-lab-setup). src/ui/flavorLab.js -->
       <div class="ratio-card flavor-lab" id="flavor-lab" hidden>
         <div class="ratio-banner"><span>FLAVOR LAB</span></div>
+        <div class="flavor-lab-setup">
+          <img class="flavor-lab-setup-pic" src="./sprites/shop/flavor_lab.png" alt="" />
+          <div class="flavor-lab-setup-info">
+            <div class="flavor-lab-setup-step" id="flavor-lab-setup-step"></div>
+            <div class="flavor-lab-setup-title" id="flavor-lab-setup-title"></div>
+            <p class="flavor-lab-setup-text" id="flavor-lab-setup-text"></p>
+          </div>
+          <div class="flavor-lab-shelf" id="flavor-lab-shelf"></div>
+          <button type="button" class="stand-shop-buy flavor-lab-setup-btn" id="btn-flavor-lab-setup"></button>
+        </div>
         <div class="ratio-body flavor-lab-body">
           <div class="flavor-lab-controls">
             <div class="flavor-lab-name" id="flavor-lab-name"></div>

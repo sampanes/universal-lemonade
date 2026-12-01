@@ -3,9 +3,9 @@
 // is drawn at its own shape, centered on the canvas's current origin (the caller moves and
 // turns the canvas to the spot first).
 import { moneyPic } from '../pictures.ts';
-import { stackDepth } from '../moneyPile.ts';
+import { stackDepth, BUNDLE_W } from '../moneyPile.ts';
 
-export const BUNDLE_W = 104, BILL_W = 92;   // CSS px
+const BILL_W = 92;   // CSS px (a bundle: BUNDLE_W, which the pile's layout spaces by)
 const LAYER = 3.5;   // px between the edges of the bills showing under the top one of a stack
 
 const art = { bundle: new Image(), bill: new Image() };

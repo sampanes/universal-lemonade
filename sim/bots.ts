@@ -80,11 +80,12 @@ function buyUpgrades(e: LemonadeEngine, reserve: number, chance: number, rand: (
   if (p.unlocked(s) && affordable(p.costCash) && rand() < chance) e.buyProject(p.id);
 }
 
-// Stage 5: the Flavor Lab's next try from yesterday's taste testers ("a little more
-// strawberry and way less sugar"; "way" is two or more scoops off), and a brand move
+// Stage 5: a new Flavor Lab opened, its next try from yesterday's taste testers ("a little
+// more strawberry and way less sugar"; "way" is two or more scoops off), and a brand move
 // whenever the money is there.
 function lateGame(e: LemonadeEngine): void {
   const s = e.state;
+  while (e.setUpFlavorLab()) { /* the taps that open a new lab */ }
   const tasted = s.lastDaySummary?.flavorTaste;
   if (tasted && !tasted.launched && e.currentFlavor()?.id === tasted.id) {
     for (const item of ['fruit', 'sugar'] as const) {

@@ -1,8 +1,9 @@
 // A viewport onto a larger, fixed-scale money pile. Every bundle means exactly 100 $100
 // bills; the loose $100 bills lie in one stack in front of them that stands taller the more
-// it holds. Anything that does not fit is outside the viewport, rather than silently changing
-// the value of an image. The numerical balance remains the source of truth (small change is
-// not illustrated here). Drawn by src/ui/moneyPile.js.
+// it holds. The heap grows from the bottom-right corner until it covers the whole window;
+// anything more is outside the viewport, rather than silently changing the value of an
+// image. The numerical balance remains the source of truth (small change is not illustrated
+// here). Drawn by src/ui/moneyPile.js.
 export interface MoneyPlacement {
   kind: 'bundle' | 'bills';   // a strapped bundle, or the stack of loose bills
   bills: number;              // how many $100 bills it holds (a bundle: 100)
@@ -19,10 +20,20 @@ export interface MoneyPileLayout {
   placements: MoneyPlacement[];
 }
 
-// The viewport, not the player's wealth, bounds work and memory. Each bundle takes about
-// 112x70 CSS pixels around its center; neighboring bundles overlap in both axes.
-const MAX_PLACEMENTS = 600;
-const WIDTH = 112, HEIGHT = 70, STEP_X = 53, STEP_Y = 26;
+// A bundle as drawn, in CSS px (src/ui/moneyArt.js; public/sprites/money/bundle.png is 240x102).
+export const BUNDLE_W = 104;
+const BUNDLE_H = 44;
+// The viewport, not the player's wealth, bounds work and memory: enough bundles to cover a
+// 2560x1440 window. Neighboring bundles overlap in both axes (close enough that, turned and
+// nudged as they are below, no gap shows), and odd rows sit a little to the right, like bricks.
+const MAX_PLACEMENTS = 4000;
+const STEP_X = 53, STEP_Y = 22, BRICK = STEP_X * .27;
+// The heap grows out of the bottom-right corner as a quarter ellipse this much wider than the
+// window's shape, so it spreads along the floor (where the page has room under the cards)
+// before it climbs, and in the end covers the whole window.
+const FLAT = 2;
+// How far past the window's edges the outermost bundles reach, so no strip is left bare.
+const OVERHANG = 16;
 // How much taller than one bill a stack of loose bills stands, in CSS px: 99 of them about as
 // tall as the bundle they become. It grows fastest at first, so the first few hundred show.
 const STACK_DEPTH = 18;
@@ -54,31 +65,37 @@ export function moneyPileLayout(cash: number, width: number, height: number): Mo
   const remainder = precisionLost ? null : (Math.round(amount * 100) - hundreds * 10000) / 100;
   const w = Number.isFinite(width) ? Math.max(0, width) : 0;
   const h = Number.isFinite(height) ? Math.max(0, height) : 0;
-  // Start at the bottom-right corner and build a concentrated heap instead of
-  // distributing the first handful across the entire width of the screen.
-  const columns = w >= WIDTH ? Math.min(11, Math.max(1, Math.floor((w - WIDTH) / STEP_X) + 1)) : 0;
-  const rows = h >= HEIGHT ? Math.max(1, Math.floor((h - HEIGHT) / STEP_Y) + 1) : 0;
-  // Each higher layer is a little narrower, so a rich balance grows into a heap
-  // rather than a rectangular carpet. Each row grows left from the corner.
-  // Keep the top broad enough on a phone; tapering to one bundle makes a skinny tower.
-  const rowWidth = (row: number) => Math.max(Math.ceil(columns * .6), columns - row);
-  let capacity = 0;
-  for (let row = 0; columns > 0 && row < rows && capacity < MAX_PLACEMENTS; row++) {
-    capacity += rowWidth(row);
+  // The first bundle (and the loose bills before it) lies just inside the bottom-right corner.
+  const corner = w - BUNDLE_W / 2 - 4, floor = h - BUNDLE_H / 2 - 4;
+  // Every spot a bundle can lie: a row under the floor and a column right of the corner (half
+  // off the window, so its edges are covered too), then row by row up and right to left until
+  // the rows reach past the top and each row past the left edge. The spots nearest the corner
+  // come first (FLAT: along the floor sooner than up), so the first handful make a
+  // concentrated heap and a fortune covers the window.
+  const spots: { x: number; y: number; d: number }[] = [];
+  if (w >= BUNDLE_W && h >= BUNDLE_H) {
+    for (let row = -1; spots.length < MAX_PLACEMENTS; row++) {
+      const y = floor - row * STEP_Y;
+      for (let col = -1; spots.length < MAX_PLACEMENTS; col++) {
+        const x = corner - col * STEP_X + (row % 2 ? BRICK : 0);
+        const dx = (corner - x) / w, dy = FLAT * (floor - y) / h;
+        spots.push({ x, y, d: dx * dx + dy * dy });
+        if (x - BUNDLE_W / 2 <= -OVERHANG) break;
+      }
+      if (y - BUNDLE_H / 2 <= -OVERHANG) break;
+    }
+    spots.sort((a, b) => a.d - b.d || b.y - a.y || b.x - a.x);
   }
-  const showBills = columns > 0 && rows > 0 && looseBills > 0;
-  const visibleBundles = Math.min(bundles, capacity, MAX_PLACEMENTS - (showBills ? 1 : 0));
-  const corner = w - WIDTH / 2 - 12, floor = h - HEIGHT / 2;
+  const showBills = spots.length > 0 && looseBills > 0;
+  const visibleBundles = Math.min(bundles, spots.length, MAX_PLACEMENTS - (showBills ? 1 : 0));
   const placements: MoneyPlacement[] = [];
-  let row = 0, col = 0;
   for (let i = 0; i < visibleBundles; i++) {
     placements.push({
       kind: 'bundle', bills: 100,
-      x: corner - col * STEP_X - (row % 2 ? STEP_X * .27 : 0) + (random(i, 11) - .5) * 25,
-      y: floor - row * STEP_Y + (random(i, 47) - .5) * 20,
-      angle: (random(i, 97) - .5) * 1.4,
+      x: spots[i].x + (random(i, 11) - .5) * 25,
+      y: spots[i].y + (random(i, 47) - .5) * 16,
+      angle: (random(i, 97) - .5) * .8,
     });
-    if (++col >= rowWidth(row)) { row++; col = 0; }
   }
   // Paint back to front; stable tiebreaking keeps the pattern unchanged on redraw.
   placements.sort((a, b) => a.y - b.y || a.x - b.x);
@@ -87,7 +104,7 @@ export function moneyPileLayout(cash: number, width: number, height: number): Mo
   // the floor in front of the heap, where the newest money lands.
   if (showBills) {
     placements.push(visibleBundles
-      ? { kind: 'bills', bills: looseBills, x: corner - STEP_X * .8, y: floor + 6, angle: -.06 }
+      ? { kind: 'bills', bills: looseBills, x: corner - STEP_X * .8, y: floor + 3, angle: -.06 }
       : { kind: 'bills', bills: looseBills, x: corner, y: floor, angle: -.06 });
   }
   return { bundles, looseBills, remainder, hiddenBundles: bundles - visibleBundles,

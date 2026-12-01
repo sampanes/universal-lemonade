@@ -56,19 +56,42 @@ test('the loose bills stand taller as they grow, become a bundle in the same spo
   assert.equal(rich.placements.at(-1).kind, 'bills', 'painted last, in front of the heap');
 });
 
+// Is the point (px, py) on some drawn bundle (104x44, turned by its angle)?
+const onABundle = (p, px, py) => bundlesIn(p).some(b => {
+  const dx = px - b.x, dy = py - b.y, c = Math.cos(b.angle), s = Math.sin(b.angle);
+  return Math.abs(dx * c + dy * s) < 52 && Math.abs(-dx * s + dy * c) < 22;
+});
+
+test('a fortune covers the whole window; the heap spreads along the floor before it climbs', () => {
+  for (const [w, h] of [[1280, 660], [390, 844], [1920, 1080], [2560, 1440]]) {
+    const p = moneyPileLayout(1e12, w, h);
+    let points = 0, bare = 0;
+    for (let y = 0; y <= h; y += 5) for (let x = 0; x <= w; x += 5) { points++; if (!onABundle(p, x, y)) bare++; }
+    assert.ok(bare / points < .001, `${bare} of ${points} points bare at ${w}x${h} (a pinhole at most)`);
+  }
+  // About the money on the kids' screen at the Club Store Pallets: across over half the
+  // floor, and less than half way up.
+  const p = moneyPileLayout(1325075, 1280, 660);
+  const xs = bundlesIn(p).map(b => b.x), ys = bundlesIn(p).map(b => b.y);
+  assert.ok(Math.min(...xs) < 1280 * .5, `reaches left to ${Math.min(...xs)}`);
+  assert.ok(Math.min(...ys) > 660 * .45, `reaches up to ${Math.min(...ys)}`);
+  assert.ok(onABundle(p, 1270, 650) && !onABundle(p, 20, 20), 'from the bottom-right corner');
+});
+
 test('phone rendering bounds visible work without changing bundle value', () => {
   const p = moneyPileLayout(1000000000, 390, 844);
   assert.equal(p.bundles, 100000);
-  assert.ok(p.placements.length > 0 && p.placements.length < 200);
+  assert.ok(p.placements.length > 0 && p.placements.length <= 400);
   assert.equal(p.hiddenBundles + bundlesIn(p).length, p.bundles);
 });
 
 test('huge balances and small or invalid viewports have bounded work', () => {
   for (const amount of [1e9, 1e100, Infinity]) {
     const p = moneyPileLayout(amount, 1920, 1080);
-    assert.ok(p.placements.length <= 600);
+    assert.ok(p.placements.length <= 4000);
     assert.ok(p.hiddenBundles > 0);
   }
+  assert.ok(moneyPileLayout(1e12, 100000, 100000).placements.length <= 4000, 'a giant window too');
   assert.equal(moneyPileLayout(Infinity, 1920, 1080).remainder, null);
   assert.equal(moneyPileLayout(Infinity, 1920, 1080).precisionLost, true);
   assert.equal(moneyPileLayout(10000, 0, 0).placements.length, 0);

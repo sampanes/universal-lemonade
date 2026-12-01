@@ -48,12 +48,14 @@ Day Report of what customers said.
 - **Lemonade Factory.** After the squeezer goes worldwide, open a factory that makes and
   ships lemonade using its own supplies. The Factory tab shows its estimated cases and
   earnings; grow from supermarkets to factories around the world in the Stand Shop.
-- **Flavor Lab.** After the canning line ($150,000), the factory invents six flavors, one at
-  a time (strawberry, peach, mint, blueberry, watermelon, mango). Each has a secret best mix
-  of fruit and sugar, found like the golden recipe: the kid sets the scoops, and the taste
-  testers say which way to go when the stand opens ("a little more strawberry and way less
-  sugar"). The day they taste the exact mix, the flavor goes to the stores and the factory
-  sells 20% more from then on.
+- **Flavor Lab.** After the canning line ($150,000). Once bought it opens in two steps on its
+  card, each with its own words and button (fill the fruit shelves, then hire the taste
+  testers), so a quick tap in the shop does not drop the kid straight into mixing. Then the
+  factory invents six flavors, one at a time (strawberry, peach, mint, blueberry,
+  watermelon, mango). Each has a secret best mix of fruit and sugar, found like the golden
+  recipe: the kid sets the scoops, and the taste testers say which way to go when the stand
+  opens ("a little more strawberry and way less sugar"). The day they taste the exact mix,
+  the flavor goes to the stores and the factory sells 20% more from then on.
 - **Famous brand.** Once the lemonade is in stores across the country, a Brand tab opens:
   seven brand moves, one a day at most, from a Giant Billboard ($250,000) to a Big Game
   Commercial ($75,000,000), each with its own picture. Each makes everything sell 10% to 25%
@@ -93,7 +95,9 @@ Day Report of what customers said.
   Gold Stars), picked in the shelf room, that goes up behind the whole page.
 - **The money pile.** The cash on hand lies in a pile behind the page, at a fixed scale: each
   strapped bundle is $10,000, and the loose $100 bills lie in one stack in front that stands
-  taller as it grows (small change is not pictured). Spending shrinks it. "See your money" in
+  taller as it grows (small change is not pictured). It grows out of the bottom-right corner,
+  along the floor first, until it covers the whole window (about $7,750,000 on the kids'
+  1280x660 screen). Spending shrinks it. "See your money" in
   the Money Bag opens the Money Room, where every bill and coin can be scrolled through.
 - **Chores.** A broke kid can always do chores for a few dollars.
 - **The kid.** The stand is run by a paper-doll kid with picked skin, hair, hair color and

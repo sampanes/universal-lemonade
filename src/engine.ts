@@ -23,7 +23,7 @@ import { createInitialWholesaleAccounts } from './data/wholesale';
 import { createInitialProjects } from './data/projects';
 import { HOUSE_STEPS, HOUSE_COLORS, FIRST_HOUSE_COLOR, HOUSE_OPENS_AT_SALES, HOUSE_OPENS_ANYWAY_AT_SALES, type HouseStep } from './data/house';
 import { otherUnlockToday } from './unlocks';
-import { FLAVORS, FLAVOR_START, FLAVOR_BOOST, FLAVOR_MAX_SCOOPS, flavorGoldenMix, type Flavor } from './data/flavors';
+import { FLAVORS, FLAVOR_START, FLAVOR_BOOST, FLAVOR_MAX_SCOOPS, FLAVOR_LAB_SETUP, flavorGoldenMix, type Flavor, type FlavorLabStep } from './data/flavors';
 import { BRAND_STEPS, BRAND_OPENS_WITH, type BrandStep } from './data/brand';
 import { TROPHIES, WALLPAPERS } from './data/trophies';
 import { YARD_THINGS, YARD_STEPS, YARD_DAYS_BETWEEN, type YardThing } from './data/yard';
@@ -190,6 +190,7 @@ export class LemonadeEngine {
       houseLevel: 0,
       houseColor: FIRST_HOUSE_COLOR,
       yard: [],
+      flavorLabSteps: 0,
       flavorsLaunched: [],
       flavorMix: { ...FLAVOR_START },
       brandLevel: 0,
@@ -544,12 +545,50 @@ export class LemonadeEngine {
   }
 
   // Buys everything today's forecast still needs (the Supply Truck, and the simulator's bots).
-  // false, and nothing bought, when the cash does not cover all of it.
+  // When the cash does not cover all of it, the packs that sell the most go first (and it
+  // returns false): true only when the stand is stocked for the whole forecast.
   public autoRestockForToday(): boolean {
     const { packs, totalCost } = this.restockPlan();
-    if (this.state.cash.lt(totalCost)) return false;
+    if (this.state.cash.lt(totalCost)) {
+      this.restockWhatSellsMost();
+      return false;
+    }
     for (const [item, n] of packs) this.buySupplies(item, n);
     return true;
+  }
+
+  // Short of money: one pack at a time of whatever runs out first, in the order runDay sells.
+  // The stands first (cups, ice, lemons and sugar, counted in cups poured), then the stores
+  // (bottles, and the lemons and sugar the stands leave, counted in bottles filled). Stops at
+  // the forecast, or when the next pack is too dear or does not fit.
+  private restockWhatSellsMost(): void {
+    const s = this.state, w = this.balance.wholesale;
+    const est = this.getDailyDemandEstimate();
+    const perPitcher = pitcherCups(s.recipe.icePerCup, this.balance);
+    const lemonsPerPitcher = Math.max(1, s.recipe.lemonsPerPitcher), sugarPerPitcher = Math.max(1, s.recipe.sugarPerPitcher);
+    // What runs out first (the item and how far the stock goes), for a list of [item, how far].
+    const first = (by: [SupplyItem, number][]) => by.reduce((a, b) => (b[1] < a[1] ? b : a));
+    const buyFirst = (count: () => [SupplyItem, number][], want: number) => {
+      for (;;) {
+        const [item, n] = first(count());
+        if (n >= want || !this.buySupplies(item)) return;
+      }
+    };
+    const cupsPoured = (): [SupplyItem, number][] => [
+      ['cups', s.inv.cups],
+      ['ice', s.flags.hasAutoIce || s.recipe.icePerCup <= 0 ? Infinity : Math.floor(s.inv.ice / s.recipe.icePerCup)],
+      ['lemons', Math.floor(s.inv.lemons / lemonsPerPitcher) * perPitcher],
+      ['sugar', Math.floor(s.inv.sugar / sugarPerPitcher) * perPitcher],
+    ];
+    buyFirst(cupsPoured, est.totalEstCups);
+
+    const pitchers = Math.ceil(Math.min(est.totalEstCups, first(cupsPoured())[1]) / perPitcher);
+    const bottlesFilled = (): [SupplyItem, number][] => [
+      ['bottles', s.inv.bottles],
+      ['lemons', Math.floor((s.inv.lemons - pitchers * lemonsPerPitcher) / w.lemonsPerBottle)],
+      ['sugar', Math.floor((s.inv.sugar - pitchers * sugarPerPitcher) / w.sugarPerBottle)],
+    ];
+    buyFirst(bottlesFilled, est.neededBottles);
   }
 
   // ---- Helpers (src/data/projects.ts): by Stage 4 the stands and stores earn pocket change
@@ -655,9 +694,22 @@ export class LemonadeEngine {
   }
 
   // ---- The Flavor Lab (src/data/flavors.ts) ----
-  // The flavor being tasted now, or null (no lab yet, or every flavor is in the stores).
+  // The next step that opens the lab once it is bought, or null (no lab yet, or it is open).
+  public flavorLabSetupStep(): FlavorLabStep | null {
+    return this.state.flags.hasFlavorLab ? FLAVOR_LAB_SETUP[this.state.flavorLabSteps] ?? null : null;
+  }
+
+  // The kid's tap on that step; the last one opens the lab.
+  public setUpFlavorLab(): boolean {
+    if (!this.flavorLabSetupStep()) return false;
+    this.state.flavorLabSteps += 1;
+    return true;
+  }
+
+  // The flavor being tasted now, or null (no lab yet, not open yet, or every flavor is in
+  // the stores).
   public currentFlavor(): Flavor | null {
-    if (!this.state.flags.hasFlavorLab) return null;
+    if (!this.state.flags.hasFlavorLab || this.flavorLabSetupStep()) return null;
     return FLAVORS[this.state.flavorsLaunched.length] ?? null;
   }
 

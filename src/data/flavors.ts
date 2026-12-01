@@ -22,6 +22,23 @@ export const FLAVORS: readonly Flavor[] = [
   { id: 'mango', name: 'Mango Lemonade', fruit: 'Mango', word: 'mango', color: '#fbbf24' },
 ];
 
+// Once bought, the lab opens in these steps, a tap each on the Flavor Lab card (engine
+// .setUpFlavorLab), so the kid reads what the lab is and does before it asks for a mix.
+export interface FlavorLabStep {
+  title: string;
+  text: string;
+  button: string;
+}
+
+export const FLAVOR_LAB_SETUP: readonly FlavorLabStep[] = [
+  { title: 'Your Flavor Lab is built!',
+    text: 'Here you invent new kinds of lemonade for the stores. First it needs fruit to mix in: strawberries, peaches, mint and more.',
+    button: 'Fill the fruit shelves' },
+  { title: 'The fruit shelves are full!',
+    text: 'Last, hire taste testers. Each day you open, they sip your new mix and say if it needs more fruit or more sugar.',
+    button: 'Hire the taste testers' },
+];
+
 // Every new flavor starts here; the best mix is never exactly this, so it takes some tasting.
 export const FLAVOR_START = { fruit: 3, sugar: 3 } as const;
 const FLAVOR_FRUIT = { min: 1, max: 6 } as const;
