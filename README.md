@@ -100,7 +100,9 @@ reads the balance aloud on devices with speech playback.
   strapped bundle is $10,000, and the loose $100 bills lie in one stack in front that stands
   taller as it grows (small change is not pictured). It grows out of the bottom-right corner,
   along the floor first, until it covers the whole window (about $7,750,000 on the kids'
-  1280x660 screen). Spending shrinks it. "See your money" in
+  1280x660 screen). Past that, every further $10,000,000 adds a gold bar in front, from the
+  same corner, with a few glints; gold covers that screen at about $7,757,750,000. Spending
+  takes the gold first, then the bundles. "See your money" in
   the Money Bag opens the Money Room, where every bill and coin can be scrolled through.
 - **Chores.** A broke kid can always do chores for a few dollars.
 - **The kid.** The stand is run by a paper-doll kid with picked skin, hair, hair color and

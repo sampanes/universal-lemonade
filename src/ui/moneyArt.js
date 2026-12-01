@@ -1,5 +1,5 @@
-// src/ui/moneyArt.js -- the bill and the bundle pictures (src/pictures.ts), drawn on the money
-// canvases: the pile behind the page (moneyPile.js) and the Money Room (moneyRoom.js). Each
+// src/ui/moneyArt.js -- the bill, bundle and gold bar pictures (src/pictures.ts), drawn on the
+// money canvases: the pile behind the page (moneyPile.js) and the Money Room (moneyRoom.js). Each
 // is drawn at its own shape, centered on the canvas's current origin (the caller moves and
 // turns the canvas to the spot first).
 import { moneyPic } from '../pictures.ts';
@@ -11,7 +11,7 @@ const LAYER = 3.5;   // px between the edges of the bills showing under the top 
 const art = { bundle: new Image(), bill: new Image(), gold_bar: new Image() };
 let ready = null;
 
-// Loads both pictures (once); resolves when they can be drawn. A failed load is tried again
+// Loads the pictures (once); resolves when they can be drawn. A failed load is tried again
 // on the next call.
 export function loadMoneyArt() {
   if (!ready) {

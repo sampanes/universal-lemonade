@@ -1,9 +1,9 @@
 // A viewport onto a larger, fixed-scale money pile. Every bundle means exactly 100 $100
 // bills; the loose $100 bills lie in one stack in front of them that stands taller the more
 // it holds. The heap grows from the bottom-right corner until it covers the whole window;
-// each additional $10 million adds one gold bar in front. The numerical balance remains
-// the source of truth (small change is not illustrated
-// here). Drawn by src/ui/moneyPile.js.
+// past that, every further $10,000,000 adds a gold bar in front, from the same corner. The
+// numerical balance remains the source of truth (small change is not illustrated here).
+// Drawn by src/ui/moneyPile.js.
 export interface MoneyPlacement {
   kind: 'bundle' | 'bills';   // a strapped bundle, or the stack of loose bills
   bills: number;              // how many $100 bills it holds (a bundle: 100)
@@ -102,8 +102,8 @@ export function moneyPileLayout(cash: number, width: number, height: number): Mo
   }
   // Take the gold spots in growth order before sorting each layer back to front.
   const visibleGold = Math.min(spots.length, Math.floor((bundles - visibleBundles) / BUNDLES_PER_BAR));
-  const goldBars = placements.slice(0, visibleGold);
-  const backToFront = (a: MoneyPlacement, b: MoneyPlacement) => a.y - b.y || a.x - b.x;
+  const goldBars = placements.slice(0, visibleGold).map(({ x, y, angle }) => ({ x, y, angle }));
+  const backToFront = (a: { x: number; y: number }, b: { x: number; y: number }) => a.y - b.y || a.x - b.x;
   goldBars.sort(backToFront);
   placements.sort(backToFront);
   // The loose bills: one stack, painted last so it is never buried. Alone it lies where the

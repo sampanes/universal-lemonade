@@ -1,7 +1,7 @@
 // src/ui/moneyPile.js -- the cash behind the page (laid out by src/moneyPile.ts): one
-// pointer-transparent canvas the size of the window, under the cards. It is redrawn only when
-// the cash crosses a $100 step or the window changes, and never changes the balance or save.
-// Huge fortunes can extend beyond the window.
+// pointer-transparent canvas the size of the window, under the cards, with a few glints on the
+// gold bars. It is redrawn only when the window changes or the cash crosses a $100 step (once
+// the wall is full: a gold bar), and never changes the balance or save.
 import { moneyPileLayout, hundredDollarBills, BUNDLES_PER_BAR } from '../moneyPile.ts';
 import { loadMoneyArt, drawBundle, drawBillStack, drawGoldBar } from './moneyArt.js';
 

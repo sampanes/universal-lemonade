@@ -98,7 +98,8 @@ test('each full $10M above a full wall adds a bar, and spending removes gold fir
     assert.equal(pile.hiddenBundles + 775 + bars * 1000, pile.bundles);
   }
   const [bar] = at(17750000).goldBars;
-  assert.deepEqual(bar, at(10000).placements[0]);
+  const { x, y, angle } = at(10000).placements[0];
+  assert.deepEqual(bar, { x, y, angle });
   assert.equal(bundlesIn(at(wall - 1)).length, 774);
   assert.equal(at(Infinity).goldBars.length, 775);
   const phone = moneyPileLayout(wall, 390, 844);
