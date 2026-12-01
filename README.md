@@ -84,12 +84,16 @@ Day Report of what customers said.
   card; one bought today drops onto it. Tapping the card opens the whole shelf, and tapping a
   thing there tells the day it was bought and what it cost, from the $400 ice machine to the
   $1,000,000,000 island.
-- **Money trophies.** The first time sales since Day 1 pass $1,000, $10,000, $100,000,
-  $1,000,000 and $1,000,000,000, a trophy lands on My Shelf's own trophy shelf and the Day
-  Report says so (never before My House opens, and one a day at most; about days 36, 47,
-  75, 97 and 134 for a careful player). The trophies still to win stand there as shadows.
-  The last three each bring a wallpaper (Lemons, Fruit Party, Gold Stars), picked in the
-  shelf room, that goes up behind the whole page.
+- **Money trophies.** The day sales since Day 1 pass $1,000, $10,000, $100,000, $1,000,000
+  and $1,000,000,000, a trophy lands on My Shelf's own trophy shelf and the Day Report says
+  so (one a day at most; about days 21, 47, 76, 97 and 134 for a careful player). The first
+  usually comes before My House opens; its news still opens the shelf. The trophies still to
+  win stand there as shadows. The last three each bring a wallpaper (Lemons, Fruit Party,
+  Gold Stars), picked in the shelf room, that goes up behind the whole page.
+- **The money pile.** The cash on hand lies in a pile behind the page, at a fixed scale: each
+  strapped bundle is $10,000, and the loose $100 bills lie in one stack in front that stands
+  taller as it grows (small change is not pictured). Spending shrinks it. "See your money" in
+  the Money Bag opens the Money Room, where every bill and coin can be scrolled through.
 - **Chores.** A broke kid can always do chores for a few dollars.
 - **The kid.** The stand is run by a paper-doll kid with picked skin, hair, hair color and
   shirt. The mirror changes the look any time. New hair styles and colors unlock as the
@@ -132,12 +136,13 @@ Every push to `main` builds and deploys to GitHub Pages (`.github/workflows/depl
 | `index.html` | The page markup |
 | `src/styles/game.css` | The page's styles (the day scene has `src/scene/dayScene.css`) |
 | `src/main.js` | The page script: starts the game, wires each part of the page, opens the stand each day, redraws every frame |
-| `src/ui/` | One file per part of the page: the game being played and its save (`session.js`), Morning Prep and the weather, the recipe card, the Stand Shop, the Flavor Lab, the friends' and business tabs (`partners.js`), My House and the yard, My Shelf, the Money Bag, the Day Report and its popup, the mirror, the ending, the Reset card, and the shared helpers (`dom.js`, `format.js`, `celebration.js`) |
+| `src/ui/` | One file per part of the page: the game being played and its save (`session.js`), Morning Prep and the weather, the recipe card, the Stand Shop, the Flavor Lab, the friends' and business tabs (`partners.js`), My House and the yard, My Shelf, the Money Bag, the money pile and the Money Room (`moneyArt.js` draws their bills), the Day Report and its popup, the mirror, the ending, the Reset card, and the shared helpers (`dom.js`, `format.js`, `celebration.js`) |
 | `src/scene/` | The day scene: who walks by, the customers' art, the forecast art |
 | `src/preload.ts` | Loads pictures ahead of time so nothing pops in |
 | `src/storage.ts` | Everything kept in the browser, and the save version |
 | `src/engine.ts` | The game engine (no DOM): state, days, buying, upgrades, save and load |
 | `src/shop.ts`, `src/shelf.ts` | The Stand Shop's order and pacing, and what stands on My Shelf (shared by the page and the simulator) |
+| `src/moneyPile.ts`, `src/moneyRoom.ts` | Where each bundle, bill and coin lies in the money pile and the Money Room (shared with the tests) |
 | `src/pictures.ts` | Where each game picture is served from |
 | `src/balance.ts` | Every economy tuning number |
 | `src/simulation/` | Weather, demand, recipe taste, reviews, reputation, storage limits |
@@ -158,9 +163,10 @@ turn it into the small files in `public/sprites/`:
 
 - `art_src/build_kid_art.py` - the paper-doll kid (body, 21 hair styles, faces) and `kid.json`
 - `art_src/cut_sheets.py` - cuts the sticker sheets (Stand Shop pictures, Flavor Lab fruits,
-  trophies, yard things, brand moves, the season and alert icons) into full-size sources
+  trophies, yard things, brand moves, the season and alert icons, the bill and the bundle)
+  into full-size sources
 - `art_src/build_sticker_art.py` - the game-size Stand Shop pictures, Flavor Lab fruits,
-  trophies, yard things, brand moves and icons
+  trophies, yard things, brand moves, icons, and the bill and the bundle
 - `art_src/build_wallpaper_art.py` - the page wallpapers, from the pattern tiles in
   `art_src/wallpapers/` on each wallpaper's dark color
 - `art_src/build_frame_art.py` - the stand's ribbon, awning and tablecloth

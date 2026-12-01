@@ -9,7 +9,7 @@ export { generateDailyReviews, flavorTasteReview } from '../src/simulation/revie
 export { reputationTrend, nextReputation } from '../src/simulation/reputation';
 export { allocateStandSales } from '../src/simulation/demand';
 export { dayCrowds, crowdSize, shares } from '../src/scene/dayScene';
-export { moneyPileLayout } from '../src/moneyPile';
+export { moneyPileLayout, stackDepth } from '../src/moneyPile';
 export { moneyRoomLayout } from '../src/moneyRoom';
 export { BOTS } from './bots';
 export { jumpToPhase } from './jump';

@@ -4,8 +4,8 @@
 // shelf; tapping it opens the whole shelf (the shelf room), where tapping a thing tells what
 // it is, the day it was bought or won and what it cost, so the shelf reads like the story of
 // getting rich. The room also holds the wallpaper picker once a trophy has brought one
-// (src/data/trophies.ts). Like My House it waits for the house to open, so the early days
-// stay plain.
+// (src/data/trophies.ts). Like My House the card waits for the house to open, so the early
+// days stay plain; the news of a trophy won before then still opens the shelf room.
 import { session } from './session.js';
 import { setHTMLIfChanged, setHidden } from './dom.js';
 import { fmtWhole } from './format.js';

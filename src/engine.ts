@@ -1018,10 +1018,10 @@ export class LemonadeEngine {
       notes,
     };
 
-    // The next money trophy (src/data/trophies.ts), once My Shelf is there to hold it: never on
-    // the day the house opens (that is checked after this), and one a day at most.
+    // The next money trophy (src/data/trophies.ts), the day sales since Day 1 pass its amount
+    // (one a day at most). One won before My House opens waits on My Shelf for the house.
     const trophy = TROPHIES[s.trophyDays.length];
-    if (trophy && s.houseOpen && s.totalRevenueEarned.gte(trophy.sales)) {
+    if (trophy && s.totalRevenueEarned.gte(trophy.sales)) {
       s.trophyDays.push(s.day);
       summary.trophyWon = trophy.id;
     }

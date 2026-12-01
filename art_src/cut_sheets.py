@@ -22,6 +22,9 @@ Each sheet is one row of stickers on a transparent background.
   art_src/icons/sheets/ -> art_src/icons/ (small icons beside words, src/pictures.ts)
     seasons_sheet.png   - spring, summer, fall, winter (the season badge)
     alerts_sheet.png    - warning (a supply running low), lock (a button not open yet)
+  art_src/money/sheets/ -> art_src/money/ (the money pile and the Money Room, src/ui/moneyArt.js)
+    bill_sheet.png      - one $100 bill
+    bundle_sheet.png    - one strapped bundle of 100 of them
 Each sticker is found by its empty columns and cropped to itself, and its inside is made
 fully solid (the image tool leaves it at about 99%). Then run build_sticker_art.py to make
 the game-size files.
@@ -41,6 +44,7 @@ TROPHIES = os.path.join('art_src', 'trophies')
 YARD = os.path.join('art_src', 'yard')
 BRAND = os.path.join('art_src', 'brand')
 ICONS = os.path.join('art_src', 'icons')
+MONEY = os.path.join('art_src', 'money')
 # (folder, sheet file, sticker names from left to right). The sheet is in folder/sheets/.
 SHEETS = [
     (SHOP, 'supplies_sheet.png', ['big_wagon', 'club_card', 'bottles']),
@@ -58,6 +62,8 @@ SHEETS = [
     (BRAND, 'brand_sheet_b.png', ['parade', 'blimp', 'big_game']),
     (ICONS, 'seasons_sheet.png', ['spring', 'summer', 'fall', 'winter']),
     (ICONS, 'alerts_sheet.png', ['warning', 'lock']),
+    (MONEY, 'bill_sheet.png', ['bill']),
+    (MONEY, 'bundle_sheet.png', ['bundle']),
 ]
 SOLID = 16      # alpha above this counts as part of a sticker
 OPAQUE = 240    # alpha at or above this is the sticker's inside: made 255

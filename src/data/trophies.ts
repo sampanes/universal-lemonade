@@ -1,10 +1,10 @@
 // src/data/trophies.ts -- the money trophies, and the page wallpapers some of them bring.
 //
-// A trophy lands on My Shelf (src/ui/shelf.js) the first time the kid's sales since Day 1
-// (state.totalRevenueEarned) pass its amount, and the Day Report says so. Trophies wait for
-// the shelf: none comes before My House opens, and at most one comes a day, in this order.
-// (The simulator's careful player: about days 36, 47, 75, 97 and 134; the island is about
-// day 139.)
+// A trophy is won the day the kid's sales since Day 1 (state.totalRevenueEarned) pass its
+// amount, in this order and at most one a day, and the Day Report says so. It stands on My
+// Shelf (src/ui/shelf.js); the bronze one is usually won before My House opens, and its news
+// still opens the shelf. (The simulator's careful player: about days 21, 47, 76, 97 and
+// 134; My House opens about day 35, the island about day 139.)
 export interface Trophy {
   id: string;
   name: string;

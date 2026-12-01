@@ -40,8 +40,8 @@
   <p id="message" role="status"></p>
   <p id="summary" aria-live="polite"></p>
   <div class="room" tabindex="0" aria-label="Scrollable money illustration"><canvas id="room"></canvas></div>
-  <img id="bundle-art" src="./bundle.png" alt="" hidden>
-  <img id="bill-art" src="./bill.png" alt="" hidden>
+  <img id="bundle-art" src="../bundle.png" alt="" hidden>
+  <img id="bill-art" src="../bill.png" alt="" hidden>
   <p class="note">A separate art and layout experiment, not the live game. It accepts multiples of $100 up to $1 million; smaller denominations and cents still need a design.</p>
 </main>
 <script>
@@ -54,7 +54,7 @@
   const bundle = document.getElementById('bundle-art'), bill = document.getElementById('bill-art');
   // A stable spiral of overlapping positions grows out from the center. Each index gets a
   // repeatable offset and angle, so adding or removing money does not reshuffle the pile.
-  const cellW = 112, cellH = 70, padding = 82;
+  const cellW = 112, padding = 82;
   function noise(index, salt) {
     let n = Math.imul(index + 1, 0x45d9f3b) ^ salt;
     n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
@@ -105,7 +105,8 @@
         ctx.save();
         ctx.translate(canvas.width / 2 + item.x, top + padding + item.y - b.minY);
         ctx.rotate(item.angle);
-        ctx.drawImage(image, -cellW / 2, -cellH / 2, cellW, cellH);
+        const h = cellW * image.naturalHeight / image.naturalWidth;   // the picture's own shape
+        ctx.drawImage(image, -cellW / 2, -h / 2, cellW, h);
         ctx.restore();
       }
     };

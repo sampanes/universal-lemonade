@@ -1059,21 +1059,17 @@ test('my house opens on the first quiet day after $2,000 in sales', () => {
   assert.equal(busy.runDay().houseOpened, true, 'a busy day at $5,000 opens it');
 });
 
-test('money trophies wait for the shelf, come one a day in order, and bring wallpapers', () => {
+test('money trophies come the day sales pass their amount, one a day in order, and bring wallpapers', () => {
   const { TROPHIES } = sim;
   const e = new LemonadeEngine({ seed: 79 });
   const BigNum = e.state.cash.constructor;
   e.state.cash = BigNum.fromNumber(500);
+  e.state.totalRevenueEarned = BigNum.fromNumber(TROPHIES[0].sales - 1000);
+  assert.equal(e.runDay().trophyWon, null, 'not before the amount');
   e.state.totalRevenueEarned = BigNum.fromNumber(TROPHIES[0].sales);
-  e.state.lastShopPurchaseDay = e.state.day - 1;   // a busy day: the house waits
-  assert.equal(e.runDay().trophyWon, null, 'no trophy before My House opens');
-  e.state.lastShopPurchaseDay = undefined;
-  e.state.totalRevenueEarned = BigNum.fromNumber(2000);
-  const opening = e.runDay();
-  assert.equal(opening.houseOpened, true);
-  assert.equal(opening.trophyWon, null, 'not on the day the house opens');
   const first = e.runDay();
-  assert.equal(first.trophyWon, 'bronze', 'the day after');
+  assert.equal(first.trophyWon, 'bronze', 'the day sales pass it');
+  assert.equal(e.state.houseOpen, false, 'even before My House opens');
   assert.deepEqual(e.state.trophyDays, [first.day]);
   assert.ok(otherUnlockToday(e.state, first), 'a magic look waits for another day');
   assert.equal(e.runDay().trophyWon, null, 'each trophy once');

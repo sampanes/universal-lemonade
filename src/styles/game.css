@@ -45,10 +45,12 @@ body {
   line-height: 1.4;
   -webkit-text-size-adjust: 100%;
 }
-/* Real cash is drawn behind the page and never captures a tap. Cards retain their own
-   opaque surfaces; the outer panels let the pile show through without hiding controls. */
+/* Real cash is drawn behind the page and never captures a tap (src/ui/moneyPile.js). Cards
+   retain their own opaque surfaces; while there is cash to show, the column panels step
+   aside entirely (even over a wallpaper), so the pile reads as one heap instead of being
+   dimmed in rectangles. */
 .money-background { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
-body.money-in-background .panel { background-color: rgba(26, 26, 26, .78); }
+body.money-in-background .grid > .panel { background: none; border-color: transparent; }
 .header-title {
   font-family: var(--font-display);
   font-weight: 400;

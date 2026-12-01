@@ -1,14 +1,12 @@
 // A scrollable, fixed-scale view of the player's cash. Only items in view are drawn.
 import { moneyRoomLayout } from '../moneyRoom.ts';
-import bundleUrl from '../../art_src/money/prototype/bundle.png';
-import billUrl from '../../art_src/money/prototype/bill.png';
+import { loadMoneyArt, drawBundle, drawBill } from './moneyArt.js';
 import { session } from './session.js';
 
 const dialog = () => document.getElementById('money-room');
 const scroll = () => document.getElementById('money-room-scroll');
 const canvas = () => document.getElementById('money-room-canvas');
-const bundle = new Image(), bill = new Image();
-let bundleSprite = null, billSprite = null, loading = false;
+let artReady = false;
 let page = 0, frame = 0, cash = 0, layout = null;
 const dollars = n => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(n);
 
@@ -38,12 +36,11 @@ function render() {
     if (item.kind === 'coin') {
       ctx.fillStyle = '#ffc943'; ctx.strokeStyle = '#4b1b53'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    } else {
-      const art = item.kind === 'bundle' ? bundleSprite : billSprite;
-      if (art) ctx.drawImage(art, -56, -35, 112, 70);
+    } else if (artReady) {
+      if (item.kind === 'bundle') drawBundle(ctx); else drawBill(ctx);
     }
     if (item.kind !== 'bundle') {
-      const value = item.valueCents < 100 ? `${item.valueCents}¢` : `$${item.valueCents / 100}`;
+      const value = item.valueCents < 100 ? `${item.valueCents}\xa2` : `$${item.valueCents / 100}`;
       ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.lineWidth = 4; ctx.strokeStyle = '#fff8df'; ctx.strokeText(value, 0, 0); ctx.fillStyle = '#32113f'; ctx.fillText(value, 0, 0);
     }
@@ -54,12 +51,9 @@ function schedule() { if (!frame) frame = requestAnimationFrame(render); }
 export function openMoneyRoom() {
   cash = session.engine.state.cash.toNumber(); page = 0; scroll().scrollTop = 0;
   dialog().showModal(); schedule();
-  if (!loading) {
-    loading = true; bundle.src = bundleUrl; bill.src = billUrl;
-    Promise.all([bundle.decode(), bill.decode()]).then(() => {
-      const scaled = im => { const c = document.createElement('canvas'); c.width = 224; c.height = 140; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c; };
-      bundleSprite = scaled(bundle); billSprite = scaled(bill); schedule();
-    }).catch(() => { loading = false; document.getElementById('money-room-summary').textContent = 'Could not load the money pictures. Close and try again.'; });
+  if (!artReady) {
+    loadMoneyArt().then(() => { artReady = true; schedule(); },
+      () => { document.getElementById('money-room-summary').textContent = 'Could not load the money pictures. Close and try again.'; });
   }
 }
 export function initMoneyRoom() {
