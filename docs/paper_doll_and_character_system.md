@@ -28,31 +28,31 @@ The introduction of 3/4-perspective characters (such as kids in wheelchairs) est
                   [Front Shot / Vendor View]
                      Customer's Perspective
                    (Facing Stand & Kid's Face)
-                                ▲
-                                │ 180° Camera Axis Flip ("Shot / Reverse-Shot")
-                                ▼
+                                ^
+                                | 180-degree Camera Axis Flip ("Shot / Reverse-Shot")
+                                v
                    [Flip Shot / Driveway View]
                       Kid's POV / Over-Shoulder
                  (Looking Out at Road & Neighbors)
-                                │
-        ┌───────────────────────┴───────────────────────┐
-        ▼                                               ▼
+                                |
+        +-----------------------+-----------------------+
+        v                                               v
  [Right-Facing 3/4]                              [Left-Facing 3/4]
-  • Approaching from Left / Stand on Right         • Approaching from Right / Stand on Left
-  • Active right hand forward                      • Mirrored horizontal flip (scaleX(-1))
+  - Approaching from Left / Stand on Right         - Approaching from Right / Stand on Left
+  - Active right hand forward                      - Mirrored horizontal flip (scaleX(-1))
 ```
 
 ### Core Rules of the Flipshot:
-1. **Camera Reverse-Shot (Front vs. Back):** In cinematographic terms, the "flip shot" is the 180° reverse-angle from the customer looking across the counter to the kid looking out into the world.
+1. **Camera Reverse-Shot (Front vs. Back):** In cinematographic terms, the "flip shot" is the 180-degree reverse-angle from the customer looking across the counter to the kid looking out into the world.
 2. **Horizontal Orientation (`scaleX(-1)`):**
-   * Standing characters from Sheets 1–3 are dead-orthogonal ($0^\circ$ rear view) and have neutral yaw.
+   * Standing characters from Sheets 1-3 are dead-orthogonal ($0^\circ$ rear view) and have neutral yaw.
    * Wheelchair characters are drawn at a **$3/4$ perspective facing right ($\approx 35^\circ$)**.
    * To face left (e.g., if the lemonade counter or customer approaches from the opposite side), the sprite is horizontally mirrored. Pre-flipped versions (`_right` and `_left`) are provided to prevent texture bleeding or CSS coordinate inversions.
 3. **Customer Stream Randomization ("Used Sometimes"):**
    * In `src/scene/customerArt.ts`, pedestrian traffic visits the stand during daytime simulation.
    * A weighted random check ($\approx 10\text{--}15\%$) spawns a customer in a wheelchair rolling across the sidewalk.
 4. **Scale Parity Normalization:**
-   * Standing figures were drawn 4-across on a 1024×768 sheet (outfit width $\approx 235\text{px}$, head width $\approx 230\text{px}$).
+   * Standing figures were drawn 4-across on a 1024x768 sheet (outfit width $\approx 235\text{px}$, head width $\approx 230\text{px}$).
    * Wheelchair figures were drawn 2-across (width $389\text{px}\text{--}433\text{px}$, head width $373\text{px}$), meaning they are at $\approx 1.62\times$ scale.
    * **Rule:** Use the normalized assets (`_norm_right.png`, `_norm_left.png`) scaled by factor $0.617$, which brings head and collar dimensions into exact 1:1 pixel parity with standing bodies and hairstyles.
 
