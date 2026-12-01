@@ -12,6 +12,9 @@ Each morning the kid looks at the weather, tunes the recipe (lemons, sugar, ice,
 supplies and opens the stand. At the end of the day the Money Bag shows how it went, with a
 Day Report of what customers said.
 
+Tap the cash balance to open the Money Bag and see the amount in words. **Hear it**
+reads the balance aloud on devices with speech playback.
+
 - **The golden recipe.** Every game has one best lemon and sugar mix. Nothing on screen gives
   a score; the customers' comments point the way ("a little more lemon"). Sell it a few days
   in a row and the recipe locks in gold.

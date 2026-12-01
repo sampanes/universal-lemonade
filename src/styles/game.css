@@ -2556,6 +2556,7 @@ body:not(.low-cash) .prep-stand-card.has-truck .chore-tile { display: none; }
     gap: 10px;
   }
   .header-cash-pill {
+    margin: 0;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -2571,6 +2572,7 @@ body:not(.low-cash) .prep-stand-card.has-truck .chore-tile { display: none; }
   }
   /* The kid's head beside the cash pill; it shows from Day 1 (tap: the mirror). */
   .header-money-wrap { display: flex; align-items: center; gap: 10px; }
+  .money-bag-anchor { position: relative; }
   .header-kid-btn { width: 52px; height: 52px; animation: none; }
   .header-cash-val-wrap {
     display: flex;
@@ -2603,6 +2605,7 @@ body:not(.low-cash) .prep-stand-card.has-truck .chore-tile { display: none; }
   }
   .header-cash-pill[aria-expanded="true"] .header-cash-caret { transform: rotate(180deg); }
   .money-bag {
+    display: flex; flex-direction: column; max-height: calc(100dvh - 90px);
     position: absolute; z-index: 60; top: calc(100% + 12px); left: 50%;
     transform: translateX(-50%);
     width: min(380px, calc(100vw - 32px));
@@ -2637,6 +2640,12 @@ body:not(.low-cash) .prep-stand-card.has-truck .chore-tile { display: none; }
     padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 8px;
     max-height: calc(100vh - 140px); overflow-y: auto;   /* later phases add rows */
   }
+  #money-bag-body { display: grid; gap: 8px; }
+  .mb-reading { padding: 9px 12px; border: 2px solid #f4ce68; border-radius: 14px; background: #fff6d6; }
+  .mb-reading-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mb-reading-heading strong { font: 16px/1.2 var(--font-display); color: #583518; }
+  .mb-listen { flex-shrink: 0; margin: 0; border: 2px solid #7543a6; border-radius: 12px; background: #fff; color: #57258a; }
+  .mb-reading p { margin: 4px 0 0; font-size: 16px; font-weight: 600; line-height: 1.35; }
   .mb-day { font-family: var(--font-display); font-size: 15px; color: #6d28d9; text-align: center; }
   .mb-day-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
   .mb-stars { display: inline-flex; line-height: 0; }

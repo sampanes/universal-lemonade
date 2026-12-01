@@ -6,6 +6,7 @@ import { ledgerKept, ledgerSupplies, ledgerSpent } from '../engine.ts';
 import { session } from './session.js';
 import { setText } from './dom.js';
 import { fmtDollars, tileMoney } from './format.js';
+import { moneyWords } from './moneyWords.js';
 import { repStars } from './dayReport.js';
 import { HOUSE_PIC } from './houseArt.js';
 import { SHOP_ITEMS } from '../shop.ts';
@@ -90,10 +91,42 @@ function moneyBagHTML(engine) {
 const pill = () => document.getElementById('header-cash-pill');
 const bag = () => document.getElementById('money-bag');
 let drawn = '';   // what the open bag was drawn from
+let lastBalance = '', reading = null;
+
+function stopReading() {
+  if (!reading) return;
+  reading = null;
+  window.speechSynthesis.cancel();
+}
+
+function readBalance() {
+  stopReading();
+  const error = document.getElementById('balance-speech-error');
+  error.hidden = true;
+  const speech = new SpeechSynthesisUtterance(document.getElementById('balance-words').textContent);
+  speech.lang = 'en-US';
+  speech.rate = 0.9;
+  reading = speech;
+  speech.onend = () => { if (reading === speech) reading = null; };
+  speech.onerror = () => {
+    if (reading !== speech) return;
+    reading = null;
+    error.hidden = false;
+  };
+  window.speechSynthesis.speak(speech);
+}
 
 export function renderMoneyBag(s) {
-  setText(document.getElementById('header-cash-num'), fmtDollars(s.cash.toNumber(), true));
+  const cash = s.cash.toNumber();
+  const display = Number.isFinite(cash) ? fmtDollars(cash, true) : s.cash.format(2);
+  setText(document.getElementById('header-cash-num'), display);
   if (bag().hidden) return;
+  if (display !== lastBalance) {
+    lastBalance = display;
+    stopReading();
+    const words = moneyWords(display);
+    setText(document.getElementById('balance-words'), words[0].toUpperCase() + words.slice(1) + '.');
+  }
   const sig = JSON.stringify([s.lastLedger, session.engine.ledger, Math.floor(s.upgradeSavingsTotal)]);
   if (sig === drawn) return;
   drawn = sig;
@@ -104,11 +137,18 @@ export function setMoneyBag(open) {
   bag().hidden = !open;
   pill().setAttribute('aria-expanded', open ? 'true' : 'false');
   if (open) { drawn = ''; renderMoneyBag(session.engine.state); }
+  else stopReading();
 }
 
 // openReport: opens yesterday's Day Report ("See report").
 export function initMoneyBag({ openReport, openMoneyRoom }) {
-  pill().addEventListener('click', (e) => {
+  pill().addEventListener('click', () => setMoneyBag(bag().hidden));
+  const listen = document.getElementById('btn-say-balance');
+  if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+    listen.hidden = false;
+    listen.addEventListener('click', readBalance);
+  }
+  bag().addEventListener('click', (e) => {
     if (e.target.closest('#btn-open-money-room')) {
       setMoneyBag(false);
       openMoneyRoom();
@@ -119,13 +159,12 @@ export function initMoneyBag({ openReport, openMoneyRoom }) {
       openReport();
       return;
     }
-    if (bag().contains(e.target)) return;      // taps inside the card keep it open
-    setMoneyBag(bag().hidden);
   });
-  pill().addEventListener('keydown', (e) => {
-    if (e.target.closest('#btn-open-money-room, #btn-mb-see-report')) return;
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMoneyBag(bag().hidden); }
+  document.addEventListener('click', (e) => {
+    if (!bag().hidden && !bag().contains(e.target) && !pill().contains(e.target)) setMoneyBag(false);
   });
-  document.addEventListener('click', (e) => { if (!bag().hidden && !pill().contains(e.target)) setMoneyBag(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bag().hidden) setMoneyBag(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !bag().hidden) { setMoneyBag(false); pill().focus(); }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopReading(); });
 }

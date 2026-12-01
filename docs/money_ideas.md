@@ -1,19 +1,17 @@
 # Money ideas for a future milestone
 
-These are ideas to design and playtest, not features already in the game.
+These notes record the ideas behind the Money Bag and the background pile.
 
-## Help the kid say big numbers
+## Help the kid say big numbers (in the Money Bag)
 
 Keep the ordinary dollar amount easy to read. Give the kid an unobtrusive way to see and
 hear the current amount in words, so she can learn to say the big numbers she earns.
 For example, $650,783 could be shown as “six hundred fifty thousand, seven hundred
 eighty-three dollars.”
 
-One possible interaction: tapping the cash pill opens the Money Bag, where a small
-“How do you say this?” line shows the words and an optional speaker button reads them
-aloud when tapped. Do not speak automatically or put a long sentence permanently on the
-main screen. Consider introducing the words only for larger amounts and decide how to
-handle cents and the word “and” during design and playtesting.
+Tapping the cash pill opens the Money Bag. “How do you say this?” spells out the
+current balance, and the optional **Hear it** button reads it aloud on tap.
+The words use American English, with “and” between dollars and cents.
 
 ## Money accumulating in the background
 

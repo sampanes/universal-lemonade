@@ -24,15 +24,26 @@
     <!-- COMPACT HEADER CASH COUNTER, with the player's kid beside it (tap: the mirror) -->
     <div class="header-money-wrap">
     <button type="button" id="btn-header-kid" class="kid-avatar-btn header-kid-btn" title="Change your look!" aria-label="Change your look"><img id="header-kid-img" alt="" /><span class="kid-fx"></span></button>
-    <div class="header-cash-pill" id="header-cash-pill" title="Tap to see where your money went" role="button" tabindex="0" aria-expanded="false" aria-controls="money-bag">
-      <div class="header-cash-val-wrap">
+    <div class="money-bag-anchor">
+    <button type="button" class="header-cash-pill" id="header-cash-pill" title="Tap to see where your money went" aria-expanded="false" aria-controls="money-bag">
+      <span class="header-cash-val-wrap">
         <span class="header-coin-symbol">$</span>
         <span class="header-cash-num" id="header-cash-num">60.00</span>
-      </div>
+      </span>
       <span class="header-cash-caret" aria-hidden="true"></span>
+    </button>
       <div class="money-bag" id="money-bag" hidden>
         <div class="money-bag-banner">MONEY BAG</div>
-        <div class="money-bag-body" id="money-bag-body"></div>
+        <div class="money-bag-body">
+          <div class="mb-reading">
+            <div class="mb-reading-heading"><strong>How do you say this?</strong>
+              <button type="button" id="btn-say-balance" class="mb-listen" hidden><span aria-hidden="true">🔊</span> Hear it</button>
+            </div>
+            <p id="balance-words"></p>
+            <small id="balance-speech-error" role="status" hidden>Audio is unavailable on this device.</small>
+          </div>
+          <div id="money-bag-body"></div>
+        </div>
         <button type="button" id="btn-open-money-room" class="mb-see-money">See your money</button>
       </div>
     </div>
