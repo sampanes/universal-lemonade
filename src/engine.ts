@@ -556,6 +556,7 @@ export class LemonadeEngine {
   // next to the squeezer and the factory, so helpers bought in the Stand Shop take over their
   // daily jobs. runDay runs them for the new morning and again just before the stand opens
   // (so a change made during the morning is covered too); buying one runs them right away.
+  // The truck also shops in tick, so the morning on screen is stocked too.
   // Stores first (a new store needs bottles), then the stands (the price and who works decide
   // how many cups), then the truck buys what all of that needs.
   public runHelpers(): void {
@@ -1046,10 +1047,13 @@ export class LemonadeEngine {
     return summary;
   }
 
-  // Real time passing (seconds): the kid rests between chores.
+  // Real time passing (seconds): the kid rests between chores, and the Supply Truck keeps up
+  // with the morning. A change that needs more (a friend back at work, a lower price, a new
+  // store) is bought right away, so the stand is never short while the money covers it.
   public tick(dt: number): void {
     const chore = this.state.currentChore;
     if (chore.remainingSec > 0) chore.remainingSec = Math.max(0, chore.remainingSec - dt);
+    if (this.state.flags.hasSupplyTruck) this.autoRestockForToday();
   }
 }
 

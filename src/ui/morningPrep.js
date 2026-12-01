@@ -110,15 +110,17 @@ function renderSupplies(s, engine, advice) {
 }
 
 // The Supply Truck (a Stage 4 helper) shops every morning: the supply tiles fold away and
-// one tile says what it brought (engine.runHelpers already bought it).
+// one tile says what it brought (engine.runHelpers and engine.tick already bought it, also
+// for any change made this morning). Short only when the money or the storage runs out.
 function renderTruck(s, engine, advice) {
   const truck = s.flags.hasSupplyTruck;
   setClass(document.querySelector('.prep-stand-card'), 'has-truck', truck);
   setHidden($('prep-truck'), !truck);
   if (!truck) return;
   const spent = ledgerSupplies(engine.ledger);
-  setText($('prep-truck-sub'), !advice.isFullyStocked
-    ? "Not enough money for all of today's supplies!"
+  const short = -engine.spareCash();
+  setText($('prep-truck-sub'), short > 0 ? `Today's supplies need $${fmtDollars(short, true)} more money!`
+    : !advice.isFullyStocked ? 'It brought all the stand can hold!'
     : spent > 0.004 ? `It brought everything for today: $${fmtDollars(spent, true)}` : 'Everything for today is here.');
   const items = ['lemons', 'sugar', 'cups'].concat(s.phase >= 3 ? ['bottles'] : []);
   setHTMLIfChanged($('prep-truck-stock'), items.map(item =>

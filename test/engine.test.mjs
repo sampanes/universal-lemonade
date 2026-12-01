@@ -856,7 +856,7 @@ test('after the factory the Stand Shop offers the big dreams, and the island is 
   assert.ok(Number.isFinite(loaded.runDay().netProfit), 'the game goes on');
 });
 
-test('the Supply Truck shops for the forecast the moment it comes and every morning after', () => {
+test('the Supply Truck shops for the forecast the moment it comes, every morning after, and for a morning change', () => {
   const e = new LemonadeEngine({ seed: 74 });
   sim.jumpToPhase(e, 4);
   e.state.cash = e.state.cash.add(50000);
@@ -871,6 +871,34 @@ test('the Supply Truck shops for the forecast the moment it comes and every morn
     const shopping = Object.values(e.ledger.supplies).reduce((a, b) => a + b, 0);
     assert.ok(shopping > 0, "the truck's shopping is in the new day's money diary");
   }
+
+  // The friends were off when the truck shopped; the kid puts them back to work.
+  const friends = Object.values(e.franchiseStands).filter(st => st.hired);
+  assert.ok(friends.length > 0);
+  friends.forEach(st => { st.dayOff = true; });
+  Object.assign(e.state.inv, { lemons: 0, sugar: 0, cups: 0, bottles: 0 });
+  e.runHelpers();
+  friends.forEach(st => { e.toggleFriendDayOff(st.id); });
+  assert.equal(e.getKidDemandAdvice().isFullyStocked, false, 'more cups wanted than the truck brought');
+  assert.ok(e.spareCash() > 0, 'and the money covers them');
+  const cash = e.state.cash.toNumber();
+  e.tick(1 / 60);
+  assert.equal(e.getKidDemandAdvice().isFullyStocked, true, 'the truck brings the rest right away');
+  assert.ok(e.state.cash.toNumber() < cash);
+  e.tick(1 / 60);
+  assert.equal(e.restockCostForToday(), 0, 'and buys nothing more while nothing changes');
+
+  // Not enough money: the truck buys nothing, and brings it all once the money is there.
+  Object.assign(e.state.inv, { lemons: 0, sugar: 0, cups: 0, bottles: 0 });
+  const need = e.restockCostForToday();
+  e.state.cash = e.state.cash.constructor.fromNumber(need - 1);
+  e.tick(1 / 60);
+  assert.equal(e.state.inv.cups, 0);
+  assert.ok(e.spareCash() < 0);
+  e.state.cash = e.state.cash.add(2);
+  e.tick(1 / 60);
+  assert.equal(e.getKidDemandAdvice().isFullyStocked, true);
+
   const save = LemonadeEngine.fromSave(JSON.parse(JSON.stringify(e.toSave())));
   assert.equal(save.state.flags.hasSupplyTruck, true);
 });

@@ -39,7 +39,8 @@ Day Report of what customers said.
   3,200 a day at $3.25 each).
 - **Helpers.** By Stage 4 the stands and stores earn pocket change next to the squeezer, so
   the Stand Shop offers helpers that take over their daily jobs. The Supply Truck ($2,000)
-  buys each morning's supplies (the supply tiles fold into one). The Stand Captain ($6,000)
+  buys each morning's supplies, and right away whatever more a change that morning needs
+  (the supply tiles fold into one). The Stand Captain ($6,000)
   picks the price, hires the friends and sends a friend home on a day their stand would lose
   money (the recipe card and the Friends tab go away). In Stage 5 the Delivery Route
   ($25,000) signs up the stores and grows their shelves (the Stores tab goes away). The Day
