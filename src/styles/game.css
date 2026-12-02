@@ -1416,6 +1416,7 @@ body:not([data-wallpaper="plain"]) .panel { background: rgba(14, 10, 22, 0.5); b
   transition: transform 0.1s;
 }
 .ratio-row-price .ratio-btn { width: 28px; height: 28px; }
+.ratio-btn:disabled img { filter: grayscale(1); }
 /* Invisible finger margin: the + and - art stays 30 px, the tappable area is 42 px.
    On the 21-inch 1080p touchscreen this is played on, 30 px is under 9 mm even after
    the big-screen scale-up, which is small for a kid's finger. Rows are 44 px apart, so

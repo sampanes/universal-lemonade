@@ -1329,11 +1329,11 @@ test('recipe controls stop at their limits and an over-cap day-four save stays p
   Object.assign(save.state.recipe, { lemonsPerPitcher: 2, sugarPerPitcher: 200, icePerCup: 0, pricePerCup: 4 });
   const loaded = LemonadeEngine.fromSave(save);
   assert.equal(loaded.state.day, 4);
-  assert.deepEqual(loaded.state.recipe, { lemonsPerPitcher: 2, sugarPerPitcher: 8, icePerCup: 0, pricePerCup: 4 });
+  assert.deepEqual(loaded.state.recipe, { lemonsPerPitcher: 2, sugarPerPitcher: 9, icePerCup: 0, pricePerCup: 4 });
   assert.deepEqual(loaded.state.inv, save.state.inv);
   for (const [item, field, min, max] of [
-    ['lemons', 'lemonsPerPitcher', 1, 8], ['sugar', 'sugarPerPitcher', 1, 8],
-    ['ice', 'icePerCup', 0, 8], ['price', 'pricePerCup', 0.25, 5],
+    ['lemons', 'lemonsPerPitcher', 1, 9], ['sugar', 'sugarPerPitcher', 1, 9],
+    ['ice', 'icePerCup', 0, 9], ['price', 'pricePerCup', 0.25, 9],
   ]) {
     loaded.adjustRecipe(item, 200);
     assert.equal(loaded.state.recipe[field], max);
@@ -1343,7 +1343,7 @@ test('recipe controls stop at their limits and an over-cap day-four save stays p
     assert.equal(loaded.adjustRecipe(item, -1), false);
   }
   save.state.recipe.pricePerCup = 19.75;
-  assert.equal(LemonadeEngine.fromSave(save).state.recipe.pricePerCup, 5);
+  assert.equal(LemonadeEngine.fromSave(save).state.recipe.pricePerCup, 9);
   loaded.runDay();
   assert.equal(loaded.state.day, 5);
 });

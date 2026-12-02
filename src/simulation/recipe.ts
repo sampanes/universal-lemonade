@@ -11,10 +11,10 @@ export interface RecipeConfig {
 }
 
 export const RECIPE_CONTROLS = {
-  lemons: { field: 'lemonsPerPitcher', min: 1, max: 8, step: 1 },
-  sugar: { field: 'sugarPerPitcher', min: 1, max: 8, step: 1 },
-  ice: { field: 'icePerCup', min: 0, max: 8, step: 1 },
-  price: { field: 'pricePerCup', min: 0.25, max: 5, step: 0.25 },
+  lemons: { field: 'lemonsPerPitcher', min: 1, max: 9, step: 1 },
+  sugar: { field: 'sugarPerPitcher', min: 1, max: 9, step: 1 },
+  ice: { field: 'icePerCup', min: 0, max: 9, step: 1 },
+  price: { field: 'pricePerCup', min: 0.25, max: 9, step: 0.25 },
 } as const;
 
 export function boundedRecipeValue(control: typeof RECIPE_CONTROLS[keyof typeof RECIPE_CONTROLS], value: number): number {
