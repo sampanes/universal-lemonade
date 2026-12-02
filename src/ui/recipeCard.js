@@ -4,7 +4,8 @@
 // being choices: the lemon and sugar rows once the recipe locks golden, the ice row with the
 // ice machine, the price row with the Stand Captain, and then the whole card.
 import { session } from './session.js';
-import { setText, setHTMLIfChanged, setClass, setData } from './dom.js';
+import { setText, setHTMLIfChanged, setClass, setData, setDisabled } from './dom.js';
+import { RECIPE_CONTROLS } from '../simulation/recipe.ts';
 import { facePic } from '../pictures.ts';
 
 // Where the lemon wheels and ice cubes float in the pitcher (its 1024 x 1024 picture), from
@@ -71,10 +72,12 @@ export function renderRecipeCard(s) {
   if (card.classList.contains('helper-done')) return;
   setText(document.getElementById('ratio-banner-text'), priceOnly ? 'All set! Just pick a price' : locked ? 'RATIO IS GOLDEN!' : 'RECIPE RATIO');
 
-  setText(document.getElementById('lbl-price'), s.recipe.pricePerCup.toFixed(2));
-  setText(document.getElementById('lbl-lemons'), String(s.recipe.lemonsPerPitcher));
-  setText(document.getElementById('lbl-sugar'), String(s.recipe.sugarPerPitcher));
-  setText(document.getElementById('lbl-ice'), String(s.recipe.icePerCup));
+  for (const [item, control] of Object.entries(RECIPE_CONTROLS)) {
+    const value = s.recipe[control.field];
+    setText(document.getElementById(`lbl-${item}`), item === 'price' ? value.toFixed(2) : String(value));
+    setDisabled(document.getElementById(`btn-${item}-down`), value <= control.min);
+    setDisabled(document.getElementById(`btn-${item}-up`), value >= control.max);
+  }
   renderPitcher(s, engine);
 
   const last = s.lastDaySummary;
@@ -86,7 +89,7 @@ export function renderRecipeCard(s) {
 }
 
 export function initRecipeCard() {
-  for (const item of ['lemons', 'sugar', 'ice', 'price']) {
+  for (const item of Object.keys(RECIPE_CONTROLS)) {
     document.getElementById(`btn-${item}-down`).onclick = () => session.engine.adjustRecipe(item, -1);
     document.getElementById(`btn-${item}-up`).onclick = () => session.engine.adjustRecipe(item, 1);
   }

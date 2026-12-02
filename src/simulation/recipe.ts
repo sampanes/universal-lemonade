@@ -10,6 +10,17 @@ export interface RecipeConfig {
   pricePerCup: number;
 }
 
+export const RECIPE_CONTROLS = {
+  lemons: { field: 'lemonsPerPitcher', min: 1, max: 8, step: 1 },
+  sugar: { field: 'sugarPerPitcher', min: 1, max: 8, step: 1 },
+  ice: { field: 'icePerCup', min: 0, max: 8, step: 1 },
+  price: { field: 'pricePerCup', min: 0.25, max: 5, step: 0.25 },
+} as const;
+
+export function boundedRecipeValue(control: typeof RECIPE_CONTROLS[keyof typeof RECIPE_CONTROLS], value: number): number {
+  return Math.max(control.min, Math.min(control.max, Math.round(value / control.step) * control.step));
+}
+
 // Picks this game's golden lemons:sugar from the seed. Uses its own hash of the seed rather
 // than the game's random stream, so a given seed keeps the same weather and chores.
 export function rollGoldenRecipe(seed: number, b: Balance = BALANCE): GoldenRecipe {

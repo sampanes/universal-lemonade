@@ -29,7 +29,7 @@ import { TROPHIES, WALLPAPERS } from './data/trophies';
 import { YARD_THINGS, YARD_STEPS, YARD_DAYS_BETWEEN, type YardThing } from './data/yard';
 import { rollWeatherForecast, computeIdealIce, getSeasonInfo } from './simulation/weather';
 import { iceHint, crowdLevel, type IceHint } from './simulation/hints';
-import { computeRecipeQuality, getRecipeProfile, cupsPerPitcher as pitcherCups, rollGoldenRecipe } from './simulation/recipe';
+import { computeRecipeQuality, getRecipeProfile, cupsPerPitcher as pitcherCups, rollGoldenRecipe, RECIPE_CONTROLS, boundedRecipeValue } from './simulation/recipe';
 import { getDailyDemandEstimate, getKidDemandAdvice, allocateStandSales, computeDayDemand, storeDemand } from './simulation/demand';
 import { generateDailyReviews, flavorTasteReview } from './simulation/reviews';
 import { ewma, dailyCustomerScore, nextReputation, nextBuzz, reputationTrend } from './simulation/reputation';
@@ -50,10 +50,6 @@ export interface EngineOptions {
 }
 
 export const DEFAULT_SEED = 1337;
-
-// The recipe card's steps: the price moves a quarter at a time; ice per cup tops out here.
-const PRICE_STEP = 0.25;
-const MAX_ICE_PER_CUP = 8;
 
 // Bump whenever the save changes shape. An older save is not upgraded: it is dropped and a new
 // game starts (src/storage.ts also clears every other stored setting when that version moves).
@@ -137,6 +133,10 @@ export class LemonadeEngine {
       totalCupsSold: big(d.state.totalCupsSold, fresh.totalCupsSold),
       totalRevenueEarned: big(d.state.totalRevenueEarned, fresh.totalRevenueEarned),
     };
+    for (const control of Object.values(RECIPE_CONTROLS)) {
+      const value = e.state.recipe[control.field];
+      e.state.recipe[control.field] = boundedRecipeValue(control, Number.isFinite(value) ? value : fresh.recipe[control.field]);
+    }
     e.rngSeed = (d.rngSeed | 0) || e.seed;
     const bought = new Set(d.projects || []);
     e.projects.forEach(p => { p.purchased = bought.has(p.id); });
@@ -486,22 +486,14 @@ export class LemonadeEngine {
     return this.state.recipeLocked;
   }
 
-  // The recipe card's + and - buttons (delta: steps up or down): lemons or sugar per pitcher
-  // (never below 1, and not once the recipe is locked), ice per cup (0 to MAX_ICE_PER_CUP; the
-  // ice machine picks it), or the price (a quarter at a time, never below a quarter). Returns
-  // whether it changed.
-  public adjustRecipe(item: 'lemons' | 'sugar' | 'ice' | 'price', delta: number): boolean {
-    const r = this.state.recipe;
-    const before = { ...r };
-    if (item === 'price') {
-      r.pricePerCup = Math.max(PRICE_STEP, +(r.pricePerCup + delta * PRICE_STEP).toFixed(2));
-    } else if (item === 'ice') {
-      if (!this.state.flags.hasAutoIce) r.icePerCup = Math.max(0, Math.min(MAX_ICE_PER_CUP, r.icePerCup + delta));
-    } else if (!this.state.recipeLocked) {
-      const key = item === 'lemons' ? 'lemonsPerPitcher' : 'sugarPerPitcher';
-      r[key] = Math.max(1, r[key] + delta);
-    }
-    return (Object.keys(r) as (keyof typeof r)[]).some(k => r[k] !== before[k]);
+  public adjustRecipe(item: keyof typeof RECIPE_CONTROLS, delta: number): boolean {
+    if (!Number.isFinite(delta) || (item === 'ice' && this.state.flags.hasAutoIce) ||
+        ((item === 'lemons' || item === 'sugar') && this.state.recipeLocked)) return false;
+    const control = RECIPE_CONTROLS[item];
+    const before = this.state.recipe[control.field];
+    const after = boundedRecipeValue(control, before + delta * control.step);
+    this.state.recipe[control.field] = after;
+    return after !== before;
   }
 
   public computeRecipeQuality(tempF: number = this.state.tempF): number {
@@ -651,7 +643,7 @@ export class LemonadeEngine {
     const keep = s.recipe.pricePerCup;
     const fair = computeDayDemand(s, this.franchiseStands, this.balance).fairPrice;
     let best = keep, bestRevenue = -1;
-    for (let q = 1; q <= Math.max(1, Math.floor(fair * 4 + 1e-9)); q++) {
+    for (let q = 1; q <= Math.max(1, Math.floor(Math.min(fair, RECIPE_CONTROLS.price.max) * 4 + 1e-9)); q++) {
       s.recipe.pricePerCup = q / 4;
       const revenue = this.getDailyDemandEstimate().totalEstCups * s.recipe.pricePerCup;
       if (revenue > bestRevenue) { bestRevenue = revenue; best = s.recipe.pricePerCup; }

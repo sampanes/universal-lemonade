@@ -1322,3 +1322,28 @@ test('friend and store expansions require sales, time, and cash across saves', (
   e.state.day += 2; e.state.totalBottlesSold += 75;
   assert.ok(e.signWholesaleAccount('sports'));
 });
+test('recipe controls stop at their limits and an over-cap day-four save stays playable', () => {
+  const e = new LemonadeEngine({ seed: 41 });
+  const save = JSON.parse(JSON.stringify(e.toSave()));
+  save.state.day = 4;
+  Object.assign(save.state.recipe, { lemonsPerPitcher: 2, sugarPerPitcher: 200, icePerCup: 0, pricePerCup: 4 });
+  const loaded = LemonadeEngine.fromSave(save);
+  assert.equal(loaded.state.day, 4);
+  assert.deepEqual(loaded.state.recipe, { lemonsPerPitcher: 2, sugarPerPitcher: 8, icePerCup: 0, pricePerCup: 4 });
+  assert.deepEqual(loaded.state.inv, save.state.inv);
+  for (const [item, field, min, max] of [
+    ['lemons', 'lemonsPerPitcher', 1, 8], ['sugar', 'sugarPerPitcher', 1, 8],
+    ['ice', 'icePerCup', 0, 8], ['price', 'pricePerCup', 0.25, 5],
+  ]) {
+    loaded.adjustRecipe(item, 200);
+    assert.equal(loaded.state.recipe[field], max);
+    assert.equal(loaded.adjustRecipe(item, 1), false);
+    loaded.adjustRecipe(item, -200);
+    assert.equal(loaded.state.recipe[field], min);
+    assert.equal(loaded.adjustRecipe(item, -1), false);
+  }
+  save.state.recipe.pricePerCup = 19.75;
+  assert.equal(LemonadeEngine.fromSave(save).state.recipe.pricePerCup, 5);
+  loaded.runDay();
+  assert.equal(loaded.state.day, 5);
+});
